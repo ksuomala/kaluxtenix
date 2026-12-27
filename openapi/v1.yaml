@@ -1,0 +1,959 @@
+openapi: 3.1.0
+info:
+  title: Kaluxtenix API
+  version: "1"
+  description: |
+    Workout tracking for weights and calisthenics, with body weight.
+    All weights are in kg and all times are ISO 8601; send an offset or Z.
+    Unknown fields are rejected rather than ignored.
+servers:
+  - url: /api/v1
+security:
+  - token: []
+paths:
+  /me:
+    get:
+      operationId: getMe
+      summary: Show the user and token
+      description: "Needs the `read` scope."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        default: { $ref: '#/components/responses/Error' }
+    patch:
+      operationId: updateMe
+      summary: Change settings
+      description: "Needs the `profile:write` scope."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MeInput' }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        default: { $ref: '#/components/responses/Error' }
+    put:
+      operationId: replaceMe
+      summary: Change settings
+      description: "Needs the `profile:write` scope."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MeInput' }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        default: { $ref: '#/components/responses/Error' }
+  /exercises:
+    get:
+      operationId: listExercises
+      summary: List exercises
+      description: "Needs the `read` scope."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Exercise' } }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      operationId: createExercise
+      summary: Create an exercise
+      description: "The server picks the id. Use PUT with your own id for safe retries. Needs the `exercises:write` scope."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExerciseInput' }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exercise'
+        default: { $ref: '#/components/responses/Error' }
+  /exercises/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getExercise
+      summary: Show an exercise
+      description: "Needs the `read` scope."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exercise'
+        default: { $ref: '#/components/responses/Error' }
+    put:
+      operationId: putExercise
+      summary: Create or update an exercise
+      description: "Creates the record when the id is new, so retries are safe. Omitted fields keep their value. Needs the `exercises:write` scope."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExerciseInput' }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exercise'
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exercise'
+        default: { $ref: '#/components/responses/Error' }
+    patch:
+      operationId: updateExercise
+      summary: Update an exercise
+      description: "Omitted fields keep their value. Needs the `exercises:write` scope."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExerciseInput' }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exercise'
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      operationId: deleteExercise
+      summary: Delete an exercise
+      description: "Needs the `exercises:write` scope."
+      responses:
+        "204": { description: Deleted }
+        default: { $ref: '#/components/responses/Error' }
+  /exercises/{id}/history:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getExerciseHistory
+      summary: Show recent sessions of an exercise
+      description: "Newest first. With limit=1 this is the previous performance. Needs the `read` scope."
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 5 } }
+        - { name: before, in: query, schema: { type: string, format: date-time }, description: "Only workouts started before this time" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/ExerciseSession' } }
+        default: { $ref: '#/components/responses/Error' }
+  /exercises/{id}/records:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getExerciseRecords
+      summary: Show personal records for an exercise
+      description: "Needs the `read` scope."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExerciseRecords'
+        default: { $ref: '#/components/responses/Error' }
+  /programs:
+    get:
+      operationId: listPrograms
+      summary: List programs without their workouts
+      description: "The active program comes first. Needs the `read` scope."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/ProgramSummary' } }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      operationId: createProgram
+      summary: Create a program
+      description: "The server picks the id. Use PUT with your own id for safe retries. Needs the `programs:write` scope."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProgramInput' }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Program'
+        default: { $ref: '#/components/responses/Error' }
+  /programs/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getProgram
+      summary: Show a program
+      description: "Needs the `read` scope."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Program'
+        default: { $ref: '#/components/responses/Error' }
+    put:
+      operationId: putProgram
+      summary: Create or update a program
+      description: "Creates the record when the id is new, so retries are safe. Omitted fields keep their value. Needs the `programs:write` scope."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProgramInput' }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Program'
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Program'
+        default: { $ref: '#/components/responses/Error' }
+    patch:
+      operationId: updateProgram
+      summary: Update a program
+      description: "Omitted fields keep their value. Needs the `programs:write` scope."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProgramInput' }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Program'
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      operationId: deleteProgram
+      summary: Delete a program
+      description: "Needs the `programs:write` scope."
+      responses:
+        "204": { description: Deleted }
+        default: { $ref: '#/components/responses/Error' }
+  /programs/{program_id}/planned_workouts:
+    parameters:
+      - { name: program_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: createPlannedWorkout
+      summary: Add a workout to a program
+      description: "Needs the `programs:write` scope."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlannedWorkoutInput' }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlannedWorkout'
+        default: { $ref: '#/components/responses/Error' }
+  /planned_workouts/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getPlannedWorkout
+      summary: Show a planned workout
+      description: "Needs the `read` scope."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlannedWorkout'
+        default: { $ref: '#/components/responses/Error' }
+    put:
+      operationId: putPlannedWorkout
+      summary: Update a planned workout
+      description: "Omitted fields keep their value. Needs the `programs:write` scope."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlannedWorkoutInput' }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlannedWorkout'
+        default: { $ref: '#/components/responses/Error' }
+    patch:
+      operationId: updatePlannedWorkout
+      summary: Update a planned workout
+      description: "Omitted fields keep their value. Needs the `programs:write` scope."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlannedWorkoutInput' }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlannedWorkout'
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      operationId: deletePlannedWorkout
+      summary: Delete a planned workout
+      description: "Needs the `programs:write` scope."
+      responses:
+        "204": { description: Deleted }
+        default: { $ref: '#/components/responses/Error' }
+  /workouts:
+    get:
+      operationId: listWorkouts
+      summary: List workouts, newest first
+      description: "Needs the `read` scope."
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: before, in: query, schema: { type: string, format: date-time } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data, next_before]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Workout' } }
+                  next_before: { type: [string, "null"], format: date-time, description: Pass as before to get the next page. }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      operationId: createWorkout
+      summary: Create a workout
+      description: "The server picks the id. Use PUT with your own id for safe retries. Needs the `workouts:write` scope."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkoutInput' }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        default: { $ref: '#/components/responses/Error' }
+  /workouts/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getWorkout
+      summary: Show a workout
+      description: "Needs the `read` scope."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        default: { $ref: '#/components/responses/Error' }
+    put:
+      operationId: putWorkout
+      summary: Create or update a workout
+      description: "Creates the record when the id is new, so retries are safe. Omitted fields keep their value. Needs the `workouts:write` scope."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkoutInput' }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        default: { $ref: '#/components/responses/Error' }
+    patch:
+      operationId: updateWorkout
+      summary: Update a workout
+      description: "Omitted fields keep their value. Needs the `workouts:write` scope."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkoutInput' }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      operationId: deleteWorkout
+      summary: Delete a workout
+      description: "Needs the `workouts:write` scope."
+      responses:
+        "204": { description: Deleted }
+        default: { $ref: '#/components/responses/Error' }
+  /workouts/start:
+    post:
+      operationId: startWorkout
+      summary: Start a planned workout
+      description: "Copies the planned sets as targets. With an id that is already in use, returns that workout. Needs the `workouts:write` scope."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StartWorkoutInput' }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        default: { $ref: '#/components/responses/Error' }
+  /body_weights:
+    get:
+      operationId: listBodyWeights
+      summary: List body weights with their trend
+      description: "Needs the `read` scope."
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date }, description: "Defaults to 90 days" }
+        - { name: to, in: query, schema: { type: string, format: date }, description: "Defaults to today" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BodyWeightList'
+        default: { $ref: '#/components/responses/Error' }
+  /body_weights/{date}:
+    parameters:
+      - { name: date, in: path, required: true, schema: { type: string, format: date } }
+    put:
+      operationId: putBodyWeight
+      summary: Set the body weight for a day
+      description: "Needs the `body_weights:write` scope."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BodyWeightInput' }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BodyWeight'
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BodyWeight'
+        default: { $ref: '#/components/responses/Error' }
+    patch:
+      operationId: updateBodyWeight
+      summary: Set the body weight for a day
+      description: "Needs the `body_weights:write` scope."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BodyWeightInput' }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BodyWeight'
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BodyWeight'
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      operationId: deleteBodyWeight
+      summary: Delete the body weight for a day
+      description: "Needs the `body_weights:write` scope."
+      responses:
+        "204": { description: Deleted }
+        default: { $ref: '#/components/responses/Error' }
+  /training_volume:
+    get:
+      operationId: getTrainingVolume
+      summary: Show weekly volume per muscle
+      description: "At most 104 weeks. Warm-up sets do not count. Needs the `read` scope."
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date }, description: "Rounded down to a Monday. Defaults to 3 weeks before to" }
+        - { name: to, in: query, schema: { type: string, format: date }, description: "Defaults to today" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/WeekVolume' } }
+        default: { $ref: '#/components/responses/Error' }
+  /changes:
+    get:
+      operationId: listChanges
+      summary: List everything that changed since a cursor
+      description: "Oldest change first. Repeat while has_more is true, then store the cursor. Ignore deletions of records you never had. When two devices edit the same record, the last write to arrive wins. Needs the `read` scope."
+      parameters:
+        - { name: cursor, in: query, schema: { type: string }, description: "From the previous call. Leave out for a full sync" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangeList'
+        default: { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    token: { type: http, scheme: bearer }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    ExerciseInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name: { type: string }
+        tracking_type: { type: string, enum: [weighted, bodyweight, hold] }
+        primary_muscle: { type: [string, "null"], description: "Lowercase. Reuse the names existing exercises have, or volume is split between spellings." }
+        secondary_muscles: { type: array, items: { type: string } }
+        equipment: { type: [string, "null"] }
+        notes: { type: [string, "null"] }
+    Exercise:
+      type: object
+      additionalProperties: false
+      required: [id, name, tracking_type, primary_muscle, secondary_muscles, equipment, notes, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        tracking_type: { type: string, enum: [weighted, bodyweight, hold] }
+        primary_muscle: { type: [string, "null"], description: "Lowercase. Reuse the names existing exercises have, or volume is split between spellings." }
+        secondary_muscles: { type: array, items: { type: string } }
+        equipment: { type: [string, "null"] }
+        notes: { type: [string, "null"] }
+        updated_at: { type: string, format: date-time }
+    PlannedSetInput:
+      type: object
+      additionalProperties: false
+      properties:
+        id: { type: string, format: uuid }
+        exercise_id: { type: string, format: uuid }
+        set_type: { type: string, enum: [warmup, working, drop, failure], default: working }
+        superset_group: { type: [integer, "null"], minimum: 1, description: Sets with the same number in one workout form a superset. }
+        target_reps_min: { type: [integer, "null"], minimum: 1 }
+        target_reps_max: { type: [integer, "null"], minimum: 1 }
+        target_seconds: { type: [integer, "null"], minimum: 1 }
+        target_load_kg: { type: [number, "null"], description: Added weight for bodyweight and hold exercises; negative means assistance. }
+        target_rpe: { type: [number, "null"], minimum: 1, maximum: 10 }
+        rest_seconds: { type: [integer, "null"], minimum: 0 }
+    PlannedSet:
+      type: object
+      additionalProperties: false
+      required: [id, exercise_id, exercise_name, set_type, superset_group, target_reps_min, target_reps_max, target_seconds, target_load_kg, target_rpe, rest_seconds]
+      properties:
+        id: { type: string, format: uuid }
+        exercise_id: { type: string, format: uuid }
+        exercise_name: { type: string }
+        set_type: { type: string, enum: [warmup, working, drop, failure], default: working }
+        superset_group: { type: [integer, "null"], minimum: 1, description: Sets with the same number in one workout form a superset. }
+        target_reps_min: { type: [integer, "null"], minimum: 1 }
+        target_reps_max: { type: [integer, "null"], minimum: 1 }
+        target_seconds: { type: [integer, "null"], minimum: 1 }
+        target_load_kg: { type: [number, "null"], description: Added weight for bodyweight and hold exercises; negative means assistance. }
+        target_rpe: { type: [number, "null"], minimum: 1, maximum: 10 }
+        rest_seconds: { type: [integer, "null"], minimum: 0 }
+    PlannedWorkoutInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name: { type: string }
+        week: { type: [integer, "null"], minimum: 1 }
+        day: { type: [integer, "null"], minimum: 1, maximum: 7 }
+        notes: { type: [string, "null"] }
+        sets: { type: array, items: { $ref: '#/components/schemas/PlannedSetInput' }, description: "Always the complete list, in order. Rows with a known id are updated, others are created, and existing rows that are missing are deleted. Leave the field out to change nothing." }
+    NestedPlannedWorkoutInput:
+      type: object
+      additionalProperties: false
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        week: { type: [integer, "null"], minimum: 1 }
+        day: { type: [integer, "null"], minimum: 1, maximum: 7 }
+        notes: { type: [string, "null"] }
+        sets: { type: array, items: { $ref: '#/components/schemas/PlannedSetInput' }, description: "Always the complete list, in order. Rows with a known id are updated, others are created, and existing rows that are missing are deleted. Leave the field out to change nothing." }
+    PlannedWorkout:
+      type: object
+      additionalProperties: false
+      required: [id, program_id, name, week, day, notes, updated_at, sets]
+      properties:
+        id: { type: string, format: uuid }
+        program_id: { type: string, format: uuid }
+        name: { type: string }
+        week: { type: [integer, "null"], minimum: 1 }
+        day: { type: [integer, "null"], minimum: 1, maximum: 7 }
+        notes: { type: [string, "null"] }
+        updated_at: { type: string, format: date-time }
+        sets: { type: array, items: { $ref: '#/components/schemas/PlannedSet' } }
+    ProgramInput:
+      type: object
+      description: A program without weeks serves as a set of reusable templates.
+      additionalProperties: false
+      properties:
+        name: { type: string }
+        notes: { type: [string, "null"] }
+        active: { type: boolean, description: Activating a program deactivates the current one. }
+        starts_on: { type: [string, "null"], format: date }
+        workouts: { type: array, items: { $ref: '#/components/schemas/NestedPlannedWorkoutInput' }, description: "Always the complete list, in order. Rows with a known id are updated, others are created, and existing rows that are missing are deleted. Leave the field out to change nothing." }
+    ProgramSummary:
+      type: object
+      additionalProperties: false
+      required: [id, name, notes, active, starts_on, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        notes: { type: [string, "null"] }
+        active: { type: boolean, description: Activating a program deactivates the current one. }
+        starts_on: { type: [string, "null"], format: date }
+        updated_at: { type: string, format: date-time }
+    Program:
+      type: object
+      additionalProperties: false
+      required: [id, name, notes, active, starts_on, updated_at, workouts]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        notes: { type: [string, "null"] }
+        active: { type: boolean, description: Activating a program deactivates the current one. }
+        starts_on: { type: [string, "null"], format: date }
+        updated_at: { type: string, format: date-time }
+        workouts: { type: array, items: { $ref: '#/components/schemas/PlannedWorkout' } }
+    WorkoutSetInput:
+      type: object
+      additionalProperties: false
+      properties:
+        id: { type: string, format: uuid }
+        exercise_id: { type: string, format: uuid }
+        set_type: { type: string, enum: [warmup, working, drop, failure], default: working }
+        superset_group: { type: [integer, "null"], minimum: 1, description: Sets with the same number in one workout form a superset. }
+        target_reps_min: { type: [integer, "null"], minimum: 1 }
+        target_reps_max: { type: [integer, "null"], minimum: 1 }
+        target_seconds: { type: [integer, "null"], minimum: 1 }
+        target_load_kg: { type: [number, "null"], description: Added weight for bodyweight and hold exercises; negative means assistance. }
+        target_rpe: { type: [number, "null"], minimum: 1, maximum: 10 }
+        rest_seconds: { type: [integer, "null"], minimum: 0 }
+        reps: { type: [integer, "null"], minimum: 0 }
+        seconds: { type: [integer, "null"], minimum: 0 }
+        load_kg: { type: [number, "null"], description: Added weight for bodyweight and hold exercises; negative means assistance. }
+        rpe: { type: [number, "null"], minimum: 1, maximum: 10 }
+        completed_at: { type: [string, "null"], format: date-time, description: "Null until the set is done. A completed set needs reps and load (weighted), reps (bodyweight) or seconds (hold)." }
+    WorkoutSet:
+      type: object
+      additionalProperties: false
+      required: [id, exercise_id, exercise_name, set_type, superset_group, target_reps_min, target_reps_max, target_seconds, target_load_kg, target_rpe, rest_seconds, reps, seconds, load_kg, rpe, completed_at]
+      properties:
+        id: { type: string, format: uuid }
+        exercise_id: { type: string, format: uuid }
+        exercise_name: { type: string }
+        set_type: { type: string, enum: [warmup, working, drop, failure], default: working }
+        superset_group: { type: [integer, "null"], minimum: 1, description: Sets with the same number in one workout form a superset. }
+        target_reps_min: { type: [integer, "null"], minimum: 1 }
+        target_reps_max: { type: [integer, "null"], minimum: 1 }
+        target_seconds: { type: [integer, "null"], minimum: 1 }
+        target_load_kg: { type: [number, "null"], description: Added weight for bodyweight and hold exercises; negative means assistance. }
+        target_rpe: { type: [number, "null"], minimum: 1, maximum: 10 }
+        rest_seconds: { type: [integer, "null"], minimum: 0 }
+        reps: { type: [integer, "null"], minimum: 0 }
+        seconds: { type: [integer, "null"], minimum: 0 }
+        load_kg: { type: [number, "null"], description: Added weight for bodyweight and hold exercises; negative means assistance. }
+        rpe: { type: [number, "null"], minimum: 1, maximum: 10 }
+        completed_at: { type: [string, "null"], format: date-time, description: "Null until the set is done. A completed set needs reps and load (weighted), reps (bodyweight) or seconds (hold)." }
+    WorkoutInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name: { type: string }
+        planned_workout_id: { type: [string, "null"], format: uuid }
+        started_at: { type: string, format: date-time }
+        finished_at: { type: [string, "null"], format: date-time }
+        notes: { type: [string, "null"] }
+        sets: { type: array, items: { $ref: '#/components/schemas/WorkoutSetInput' }, description: "Always the complete list, in order. Rows with a known id are updated, others are created, and existing rows that are missing are deleted. Leave the field out to change nothing." }
+    Workout:
+      type: object
+      additionalProperties: false
+      required: [id, name, planned_workout_id, started_at, finished_at, notes, updated_at, sets]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        planned_workout_id: { type: [string, "null"], format: uuid }
+        started_at: { type: string, format: date-time }
+        finished_at: { type: [string, "null"], format: date-time }
+        notes: { type: [string, "null"] }
+        updated_at: { type: string, format: date-time }
+        sets: { type: array, items: { $ref: '#/components/schemas/WorkoutSet' } }
+    StartWorkoutInput:
+      type: object
+      additionalProperties: false
+      required: [planned_workout_id]
+      properties:
+        planned_workout_id: { type: string, format: uuid }
+        id: { type: string, format: uuid }
+        started_at: { type: string, format: date-time }
+    BodyWeightInput:
+      type: object
+      additionalProperties: false
+      required: [weight_kg]
+      properties:
+        weight_kg: { type: number, exclusiveMinimum: 0, exclusiveMaximum: 1000 }
+    BodyWeight:
+      type: object
+      additionalProperties: false
+      required: [id, date, weight_kg, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        date: { type: string, format: date }
+        weight_kg: { type: number }
+        updated_at: { type: string, format: date-time }
+    BodyWeightEntry:
+      type: object
+      additionalProperties: false
+      required: [id, date, weight_kg, updated_at, average_kg]
+      properties:
+        id: { type: string, format: uuid }
+        date: { type: string, format: date }
+        weight_kg: { type: number }
+        updated_at: { type: string, format: date-time }
+        average_kg: { type: number, description: Average of the 7 days ending on this date. }
+    BodyWeightList:
+      type: object
+      additionalProperties: false
+      required: [data, average_kg, weekly_change_kg]
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/BodyWeightEntry' } }
+        average_kg: { type: [number, "null"], description: 7-day average at the latest entry. }
+        weekly_change_kg: { type: [number, "null"], description: Latest 7-day average minus the one a week earlier. }
+    ExerciseSession:
+      type: object
+      additionalProperties: false
+      required: [workout_id, workout_name, started_at, volume_kg, best_estimated_one_rep_max_kg, sets]
+      properties:
+        workout_id: { type: string, format: uuid }
+        workout_name: { type: string }
+        started_at: { type: string, format: date-time }
+        volume_kg: { type: [number, "null"] }
+        best_estimated_one_rep_max_kg: { type: [number, "null"] }
+        sets: { type: array, items: { $ref: '#/components/schemas/WorkoutSet' } }
+    ExerciseRecord:
+      type: object
+      additionalProperties: false
+      required: [value, workout_id, achieved_at, set]
+      properties:
+        value: { type: number }
+        workout_id: { type: string, format: uuid }
+        achieved_at: { type: string, format: date-time }
+        set:
+          anyOf:
+            - $ref: '#/components/schemas/WorkoutSet'
+            - type: "null"
+    ExerciseRecords:
+      type: object
+      description: Warm-up sets never count. Estimates use the Epley formula, for sets of 1-12 reps. Bodyweight exercises include body weight in the estimate and volume, but not in the heaviest load.
+      additionalProperties: false
+      required: [heaviest_load_kg, estimated_one_rep_max_kg, most_reps, longest_hold_seconds, highest_session_volume_kg]
+      properties:
+        heaviest_load_kg:
+          anyOf:
+            - $ref: '#/components/schemas/ExerciseRecord'
+            - type: "null"
+        estimated_one_rep_max_kg:
+          anyOf:
+            - $ref: '#/components/schemas/ExerciseRecord'
+            - type: "null"
+        most_reps:
+          anyOf:
+            - $ref: '#/components/schemas/ExerciseRecord'
+            - type: "null"
+        longest_hold_seconds:
+          anyOf:
+            - $ref: '#/components/schemas/ExerciseRecord'
+            - type: "null"
+        highest_session_volume_kg:
+          anyOf:
+            - $ref: '#/components/schemas/ExerciseRecord'
+            - type: "null"
+    MuscleVolume:
+      type: object
+      additionalProperties: false
+      required: [name, sets, secondary_sets, volume_kg]
+      properties:
+        name: { type: string }
+        sets: { type: integer, description: Sets with this as the primary muscle. }
+        secondary_sets: { type: integer }
+        volume_kg: { type: number, description: "Reps times load, including body weight for bodyweight exercises. Holds add none." }
+    WeekVolume:
+      type: object
+      additionalProperties: false
+      required: [week_start, muscles]
+      properties:
+        week_start: { type: string, format: date, description: A Monday. }
+        muscles: { type: array, items: { $ref: '#/components/schemas/MuscleVolume' } }
+    Change:
+      type: object
+      additionalProperties: false
+      required: [type, id, deleted, data]
+      properties:
+        type: { type: string, enum: [exercise, program, workout, body_weight] }
+        id: { type: string, format: uuid }
+        deleted: { type: boolean }
+        data:
+          description: The full record, or null when deleted.
+          anyOf:
+            - $ref: '#/components/schemas/Exercise'
+            - $ref: '#/components/schemas/Program'
+            - $ref: '#/components/schemas/Workout'
+            - $ref: '#/components/schemas/BodyWeight'
+            - type: "null"
+    ChangeList:
+      type: object
+      additionalProperties: false
+      required: [changes, cursor, has_more]
+      properties:
+        changes: { type: array, items: { $ref: '#/components/schemas/Change' } }
+        cursor: { type: [string, "null"], description: Pass this to the next call. }
+        has_more: { type: boolean }
+    MeInput:
+      type: object
+      additionalProperties: false
+      properties:
+        time_zone: { type: string, description: An IANA name such as Europe/Helsinki. Decides which day a workout belongs to. }
+    Me:
+      type: object
+      additionalProperties: false
+      required: [id, email_address, time_zone, token]
+      properties:
+        id: { type: string, format: uuid }
+        email_address: { type: string }
+        time_zone: { type: string }
+        token:
+          type: object
+          additionalProperties: false
+          required: [name, scopes]
+          properties:
+            name: { type: string }
+            scopes: { type: array, items: { type: string } }
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message]
+          properties:
+            code: { type: string, enum: [bad_request, unauthorized, forbidden, not_found, conflict, gone, unprocessable_content] }
+            message: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [path, message]
+                properties:
+                  path: { type: string, description: "Where the problem is, such as sets[2].reps" }
+                  message: { type: string }

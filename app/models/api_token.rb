@@ -1,5 +1,5 @@
 class ApiToken < ApplicationRecord
-  SCOPES = %w[ read exercises:write programs:write workouts:write body_weights:write ].freeze
+  SCOPES = %w[ read exercises:write programs:write workouts:write body_weights:write profile:write ].freeze
   PRESETS = {
     "full" => SCOPES,
     "agent" => %w[ read programs:write body_weights:write ]

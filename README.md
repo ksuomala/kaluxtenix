@@ -27,8 +27,14 @@ There is no public sign-up. Create an account from the command line; it asks for
 
 `full` grants every scope. `agent` can read everything but only write programs and body weight.
 
+## API
+
+The contract is `openapi/v1.yaml`. The tests check every request and response against it, so change both together.
+`GET /api/v1/changes` returns everything changed since a cursor, for clients that work offline.
+
 ## Conventions
 
 - All loads are in kg. For bodyweight and hold exercises, load is the added weight; negative means assistance.
 - Records are soft-deleted through `deleted_at`, so clients can sync deletions.
-- Clients may supply their own UUIDs when creating records.
+- Clients create records with their own UUIDs through `PUT`, so retries never create duplicates.
+- Every write to a user's data goes through `User#with_lock` (see `Api::V1::BaseController#write`); sync depends on it.
