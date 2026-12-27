@@ -1,0 +1,19 @@
+bench_press:
+  user: one
+  name: Bench Press
+  tracking_type: weighted
+
+pull_up:
+  user: one
+  name: Pull-up
+  tracking_type: bodyweight
+
+l_sit:
+  user: one
+  name: L-sit
+  tracking_type: hold
+
+other_users_squat:
+  user: two
+  name: Back Squat
+  tracking_type: weighted

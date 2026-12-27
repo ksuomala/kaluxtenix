@@ -1,0 +1,29 @@
+class WorkoutSet < ApplicationRecord
+  include ExerciseSet
+
+  belongs_to :workout
+
+  validates :reps, :seconds, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
+  validates :rpe, inclusion: { in: 1..10 }, allow_nil: true
+  validates_load :load_kg
+
+  validate :completed_set_has_results, if: -> { completed_at? && exercise }
+
+  private
+    def completed_set_has_results
+      required_results.each { |attribute| errors.add(attribute, :blank) if public_send(attribute).nil? }
+    end
+
+    def required_results
+      case exercise.tracking_type
+      when "weighted" then %i[ reps load_kg ]
+      when "bodyweight" then %i[ reps ]
+      when "hold" then %i[ seconds ]
+      else []
+      end
+    end
+
+    def owner
+      workout&.user
+    end
+end

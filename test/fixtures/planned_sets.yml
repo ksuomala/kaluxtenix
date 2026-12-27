@@ -1,0 +1,16 @@
+bench:
+  planned_workout: push_day
+  exercise: bench_press
+  position: 0
+  target_reps_min: 5
+  target_reps_max: 8
+  target_load_kg: 80
+  target_rpe: 8
+  rest_seconds: 180
+
+l_sit:
+  planned_workout: push_day
+  exercise: l_sit
+  position: 1
+  superset_group: 1
+  target_seconds: 20
