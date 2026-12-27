@@ -65,4 +65,6 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
+  # Checks API requests and responses against openapi/v1.yaml
+  gem "json_schemer"
 end

@@ -1,11 +1,17 @@
 class Api::V1::MeController < Api::V1::BaseController
-  requires_scope "read"
+  self.write_scope = "profile:write"
 
   def show
-    render json: {
-      id: current_user.id,
-      email_address: current_user.email_address,
-      token: { name: current_token.name, scopes: current_token.scopes }
-    }
+    render_me
   end
+
+  def update
+    write { write_document(current_user) }
+    render_me
+  end
+
+  private
+    def render_me
+      render json: ApiSerializer.user(current_user).merge(token: { name: current_token.name, scopes: current_token.scopes })
+    end
 end

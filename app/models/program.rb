@@ -6,6 +6,7 @@ class Program < ApplicationRecord
   soft_deletes :planned_workouts
 
   validates :name, presence: true
+  validates :active, inclusion: { in: [ true, false ] }
   validates :active, uniqueness: { scope: :user_id, conditions: -> { kept }, message: "program already exists" },
     if: -> { active? && !deleted? }
 end

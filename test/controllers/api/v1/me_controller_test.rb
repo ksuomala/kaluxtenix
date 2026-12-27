@@ -34,6 +34,17 @@ class Api::V1::MeControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "changes the time zone, but not for agents" do
+    assert_equal "Europe/Helsinki", api(:patch, "/me", { time_zone: "Europe/Helsinki" })["time_zone"]
+
+    api(:patch, "/me", { time_zone: "Mars/Olympus" })
+    assert_response :unprocessable_content
+    api(:patch, "/me", { email_address: "x@example.com" })
+    assert_response :unprocessable_content
+    api(:patch, "/me", { time_zone: "UTC" }, token: api_token("agent"))
+    assert_response :forbidden
+  end
+
   private
     def create_token(scopes)
       users(:one).api_tokens.create!(name: "Test", scopes:)

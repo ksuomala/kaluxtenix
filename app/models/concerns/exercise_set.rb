@@ -12,6 +12,7 @@ module ExerciseSet
     enum :set_type, SET_TYPES.index_by(&:itself), suffix: :set, validate: true
 
     validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+    validates :superset_group, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
     validates :target_reps_min, :target_reps_max, :target_seconds,
       numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
     validates :target_reps_max, comparison: { greater_than_or_equal_to: :target_reps_min },

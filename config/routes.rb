@@ -6,7 +6,29 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      resource :me, only: :show, controller: "me"
+      resource :me, only: %i[ show update ], controller: "me"
+      resource :training_volume, only: :show
+      resources :changes, only: :index
+
+      constraints id: /\h{8}-\h{4}-\h{4}-\h{4}-\h{12}/ do
+        resources :exercises, except: %i[ new edit ] do
+          member do
+            get :history
+            get :records, action: :records_summary
+          end
+        end
+
+        resources :programs, except: %i[ new edit ] do
+          resources :planned_workouts, only: :create
+        end
+        resources :planned_workouts, only: %i[ show update destroy ]
+
+        resources :workouts, except: %i[ new edit ] do
+          post :start, on: :collection
+        end
+      end
+
+      resources :body_weights, only: %i[ index update destroy ], param: :date
     end
   end
 

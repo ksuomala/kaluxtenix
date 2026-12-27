@@ -6,7 +6,7 @@ class PlannedSet < ApplicationRecord
     target_seconds target_load_kg target_rpe rest_seconds
   ].freeze
 
-  belongs_to :planned_workout
+  belongs_to :planned_workout, touch: true
 
   def copyable_attributes
     attributes.slice(*COPIED_TO_WORKOUT).merge(exercise:)
