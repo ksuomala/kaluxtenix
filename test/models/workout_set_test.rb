@@ -5,6 +5,17 @@ class WorkoutSetTest < ActiveSupport::TestCase
     @workout = users(:one).workouts.create!(name: "Evening", started_at: Time.current)
   end
 
+  test "an RPE is a number from 1 to 10, not the start of a longer text" do
+    set = planned_workouts(:push_day).start_workout!.workout_sets.first
+
+    [ 0, 11, "8abc", "x" ].each do |rpe|
+      set.rpe = rpe
+      assert_not set.valid?, rpe
+      assert_equal [ "must be from 1 to 10" ], set.errors[:rpe]
+    end
+    [ 1, 8.5, "10", nil ].each { |rpe| assert set.tap { it.rpe = rpe }.valid?, rpe }
+  end
+
   test "a completed weighted set needs reps and load" do
     assert_not completed_set(:bench_press, reps: 5).valid?
     assert_not completed_set(:bench_press, load_kg: 80).valid?

@@ -1,0 +1,14 @@
+<%# locals: (program:) -%>
+<%
+  count, last = program.week_count, program.last_planned_week
+  empty = (last + 1..count) if last && last < count
+%>
+<div class="programs-week-actions">
+  <% if empty %>
+    <%= button_to "Repeat week #{last} in #{empty.one? ? "week #{count}" : "weeks #{empty.first} to #{count}"}",
+          fill_program_weeks_path(program), class: "button" %>
+  <% end %>
+  <% if count < Program::MAX_WEEKS %>
+    <%= button_to "Add week #{count + 1}#{", same as week #{count}" if last == count}", program_weeks_path(program), class: "button" %>
+  <% end %>
+</div>

@@ -1,0 +1,15 @@
+<table class="weight-days">
+  <thead>
+    <tr><th scope="col">Day</th><th scope="col">Weight, kg</th><th scope="col">7-day average, kg</th></tr>
+  </thead>
+  <tbody data-action="click->weight#openDay">
+    <% trend.days.reverse_each do |date, entry| %>
+      <% chosen = @chosen && date == @date %>
+      <%= tag.tr class: { "weight-days-current": chosen || (date.today? && !@chosen), "weight-days-missing": entry.nil? } do %>
+        <th scope="row"><%= link_to weight_row_day(date), weight_path(date:), aria: { current: ("true" if chosen) } %></th>
+        <td><%= weight_text(entry&.weight_kg) || "–" %></td>
+        <td><%= weight_average(entry&.average_kg) || "–" %></td>
+      <% end %>
+    <% end %>
+  </tbody>
+</table>

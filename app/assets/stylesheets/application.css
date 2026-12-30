@@ -1,10 +1,492 @@
-/*
- * This is a manifest file that'll be compiled into application.css.
- *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
- */
+:root {
+  --bg: #0f1012;
+  --surface: #17191c;
+  --raised: #22252a;
+  --line: #33373d;
+  --line-strong: #646a74;
+  --text: #f1f2f4;
+  --muted: #a9aeb8;
+  --accent: #5b9dff;
+
+  --sans: "IBM Plex Sans", Arial, sans-serif;
+  --condensed: "IBM Plex Sans Condensed", "Arial Narrow", Arial, sans-serif;
+
+  --small: 13px;
+  --base: 15px;
+  --large: 18px;
+  --title: 24px;
+  --display: 32px;
+
+  --bar-height: 48px;
+  --nav-height: 52px;
+  --row-height: 44px;
+  --action-height: 56px;
+  --page-width: 1440px;
+  --page-padding: 8px;
+
+  color-scheme: dark;
+}
+
+*, ::before, ::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+html {
+  scroll-padding-block: calc(var(--bar-height) + 8px) calc(var(--nav-height) + 8px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 var(--base)/1.3 var(--sans);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, p, ul, ol, fieldset {
+  margin: 0;
+}
+
+ul, ol, fieldset {
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+
+h1, h2, h3 {
+  font-size: var(--large);
+  font-weight: 600;
+}
+
+a {
+  color: var(--text);
+}
+
+a, button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button, input, select, textarea {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+::selection {
+  background: var(--line-strong);
+  color: var(--text);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -3px;
+}
+
+.turbo-progress-bar {
+  background: var(--muted);
+}
+
+/* The nav comes first in the markup; phones show it at the bottom. */
+.nav {
+  order: 1;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-bottom: env(safe-area-inset-bottom);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border-top: 1px solid var(--line);
+  line-height: var(--nav-height);
+  text-align: center;
+}
+
+.nav-brand {
+  display: none;
+}
+
+.nav a {
+  background: var(--surface);
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.nav a[aria-current] {
+  background: var(--raised);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-height: var(--bar-height);
+  display: flex;
+  align-items: stretch;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.bar h1 {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px 0 16px;
+  align-self: center;
+  display: -webkit-box;
+  overflow: hidden;
+  line-height: 1.2;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.bar-cell {
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border-left: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.notices {
+  padding: var(--page-padding) var(--page-padding) 0;
+  display: grid;
+  gap: 8px;
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--page-padding);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.narrow {
+  --page-width: 440px;
+
+  display: contents;
+}
+
+@media (width > 760px) {
+  :root {
+    --page-padding: 24px;
+
+    scroll-padding-bottom: 8px;
+  }
+
+  .nav {
+    order: -1;
+    top: 0;
+    bottom: auto;
+    padding-bottom: 0;
+    grid-template-columns: minmax(0, 1fr) repeat(3, 120px);
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+    line-height: var(--bar-height);
+  }
+
+  .nav-brand {
+    display: block;
+    padding: 0 var(--page-padding);
+    background: var(--surface);
+    font-size: var(--large);
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .bar, .notices, main {
+    width: 100%;
+    max-width: var(--page-width);
+    margin-inline: auto;
+  }
+
+  .bar {
+    position: static;
+    z-index: auto;
+    padding: 24px var(--page-padding) 0;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    background: none;
+    border: 0;
+  }
+
+  .bar h1 {
+    flex: none;
+    max-width: 100%;
+    padding: 0;
+    align-self: auto;
+    display: block;
+    font: 600 var(--display)/1.3 var(--condensed);
+  }
+
+  .bar-cell {
+    padding: 0;
+    border: 0;
+    color: var(--muted);
+  }
+
+  a.bar-cell {
+    margin: -12px;
+    padding: 12px;
+  }
+
+  .notices {
+    padding-top: 16px;
+  }
+
+  main {
+    padding-top: 16px;
+  }
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.boxes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+.boxes-strong {
+  background: var(--line-strong);
+  border-color: var(--line-strong);
+}
+
+:where(.boxes) > * {
+  background: var(--surface);
+}
+
+.box {
+  min-height: var(--row-height);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.box > * {
+  min-width: 0;
+}
+
+.button {
+  min-height: var(--action-height);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font-size: var(--large);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.button-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.button-primary:focus-visible {
+  outline-color: var(--bg);
+  outline-offset: -5px;
+}
+
+.button:disabled {
+  background: var(--raised);
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: default;
+}
+
+.boxes .button {
+  border: 0;
+}
+
+@media (hover: hover) {
+  a.box:hover, .nav a:hover, .button:not(.button-primary, :disabled):hover {
+    background: var(--raised);
+  }
+}
+
+.button_to {
+  display: contents;
+}
+
+.text-link {
+  min-height: var(--row-height);
+  padding: 0 13px;
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+}
+
+.field {
+  min-width: 0;
+  display: block;
+  padding: 8px 12px 4px;
+  color: var(--muted);
+  font-size: var(--small);
+  cursor: text;
+}
+
+.field input {
+  width: 100%;
+  height: 36px;
+  padding: 0;
+  display: block;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: var(--text);
+  font-size: var(--large);
+  font-weight: 500;
+}
+
+/* Browsers ignore a background set on autofilled fields, but not an inset shadow. */
+.field input:autofill {
+  box-shadow: inset 0 0 0 100px var(--surface);
+  -webkit-text-fill-color: var(--text);
+}
+
+.field:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+.notice {
+  min-height: var(--row-height);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  background: var(--raised);
+  border: 1px solid var(--line);
+}
+
+.notice-alert {
+  border-color: var(--text);
+}
+
+.notice a {
+  flex: 1;
+  margin: -8px -12px;
+  padding: 12px;
+}
+
+dialog {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  border: 0;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgb(15 16 18 / 80%);
+}
+
+.ask {
+  height: fit-content;
+  max-height: 100dvh;
+  margin-top: auto;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  overflow-y: auto;
+}
+
+.ask form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.ask p {
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+
+.ask p:empty {
+  display: none;
+}
+
+@media (width > 760px) {
+  dialog {
+    width: 560px;
+    height: min(720px, 100dvh - 64px);
+    margin: auto;
+    border: 1px solid var(--line-strong);
+  }
+
+  .ask {
+    width: 440px;
+    height: fit-content;
+    margin: auto;
+  }
+}

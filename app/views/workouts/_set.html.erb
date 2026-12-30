@@ -1,0 +1,36 @@
+<%# locals: (log:, block:, set:) -%>
+<% exercise, last, title, done = set.exercise, log.last_time(set), set_title(block, set), set.completed_at? %>
+<% current = set == log.current_set %>
+<% load, amount = load_value(log.load_kg(set), exercise).to_s, log.amount(set).to_s %>
+<% previous = previous_parts(last, exercise) %>
+<% before = done && last && !set.warmup_set? ? last : set %>
+<%= tag.div class: "log-set", role: "group", data: { log_target: "set", id: set.id, done: ("" if done) }, aria: { label: title, current: ("step" if current) } do %>
+  <%= tag.button type: "button", class: "log-last", disabled: done || current, data: { part: "last", action: "log#select" },
+        aria: { label: "Go to #{title}, #{last ? "last time #{previous.join(" ")}" : "first time"}" } do %>
+    <span class="log-caption" data-part="caption"><%= set_caption(block, set) %></span>
+    <span class="log-previous" data-part="previous"><%= safe_join(previous.map { |part| tag.span(part) }, " ") %></span>
+  <% end %>
+  <label class="log-cell">
+    <input type="text" name="load_kg" value="<%= load %>" style="--length: <%= load.length %>" autocomplete="off" enterkeyhint="next"
+           inputmode="<%= exercise.weighted? ? "decimal" : "text" %>" aria-label="<%= title %>, <%= exercise.weighted? ? "kg" : "added kg" %>">
+    <%= difference_tag(set.load_kg, before.load_kg, "kg") %>
+  </label>
+  <label class="log-cell">
+    <span class="log-amount">
+      <input type="text" name="<%= exercise.hold? ? "seconds" : "reps" %>" value="<%= amount %>" style="--length: <%= amount.length %>"
+             autocomplete="off" enterkeyhint="next" inputmode="numeric" aria-label="<%= title %>, <%= exercise.hold? ? "seconds" : "reps" %>">
+      <%= tag.span("s", aria: { hidden: true }) if exercise.hold? %>
+    </span>
+    <%= exercise.hold? ? difference_tag(set.seconds, before.seconds, "s") : difference_tag(set.reps, before.reps, "rep") %>
+  </label>
+  <label class="log-cell log-rpe">
+    <input type="text" name="rpe" value="<%= plain_number(set.rpe) %>" style="--length: <%= plain_number(set.rpe).to_s.length %>" placeholder="–"
+           autocomplete="off" enterkeyhint="done" inputmode="decimal" aria-label="<%= title %>, RPE">
+  </label>
+  <button type="button" class="log-done" aria-label="<%= done ? "Undo" : "Finish" %> <%= title %>" data-part="done" data-action="log#toggle">
+    <svg class="log-box" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3z"/></svg>
+    <%= check_icon %>
+    <span aria-hidden="true">Finish</span>
+  </button>
+  <p class="log-problem" role="alert" data-part="problem" hidden></p>
+<% end %>

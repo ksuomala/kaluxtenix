@@ -1,0 +1,14 @@
+<%# locals: (log:, block:) -%>
+<% title, notes = block_title(block), block.exercises.filter_map { |exercise| exercise.notes.presence } %>
+<section class="boxes" aria-label="<%= title %>" data-log-target="block">
+  <div class="log-heading">
+    <h2 data-part="title"><%= title %></h2>
+    <span class="muted" data-part="target"><%= block_target(block) %></span>
+  </div>
+  <%= tag.p notes.join("\n"), class: "log-note", hidden: notes.none?, data: { part: "note" } %>
+  <div class="log-rounds" data-part="rounds"><%= render partial: "workouts/round", collection: block.rounds, locals: { log:, block: } %></div>
+  <div class="log-block-actions">
+    <button type="button" data-part="add" data-action="log#addRound"><%= block.superset? ? "Add round" : "Add set" %></button>
+    <button type="button" aria-label="More for <%= title %>" data-part="more" data-action="log#openExerciseMenu">More</button>
+  </div>
+</section>

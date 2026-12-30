@@ -1,0 +1,8 @@
+<div class="programs programs-narrow">
+  <%= render "layouts/header", title: "Name and start" %>
+
+  <main>
+    <%= render "form", program: @program, problems: @problems || {}, submit: "Save program" %>
+    <%= link_to "Back to the program", program_path(@program), class: "button" %>
+  </main>
+</div>

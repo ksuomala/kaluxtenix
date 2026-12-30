@@ -1,0 +1,42 @@
+<%# The back button must not bring back an editor from before the last save. %>
+<% content_for :turbo_cache, "no-cache" %>
+<% week = @planned_workout&.week || @week || @program.current_week || 1 %>
+
+<div class="programs" data-controller="program"
+     data-action="turbo:frame-load->program#loaded turbo:frame-missing->program#leaveFrame planned-workout:saved->program#rememberSaved
+       turbo:fetch-request-error@document->program#sayOffline">
+  <%= render "layouts/header", title: @program.name do %>
+    <span class="bar-cell programs-period"><%= program_period(@program) %></span>
+    <%= link_to "Edit", edit_program_path(@program), class: "bar-cell", aria: { label: "Edit name and start" } %>
+    <%= link_to "All programs", programs_path, class: "bar-cell" %>
+  <% end %>
+
+  <%= turbo_frame_tag "program", data: { turbo_action: "advance" } do %>
+    <main>
+      <% unless @program.active? %>
+        <div class="boxes programs-row">
+          <p class="box">Not active. The log starts workouts from the active program.</p>
+          <%= button_to "Make active", program_path(@program), method: :patch, params: { program: { active: true } },
+                class: "programs-action", form: { data: { turbo_frame: "_top" } } %>
+        </div>
+      <% end %>
+      <%= tag.p @program.notes, class: "programs-notes muted" if @program.notes? %>
+
+      <div class="programs-columns">
+        <div class="programs-calendar">
+          <%= render "programs/calendar", program: @program, selected: @planned_workout, week: %>
+          <%= render "programs/week_actions", program: @program %>
+        </div>
+        <% if @planned_workout %>
+          <%= render "planned_workouts/editor", planned_workout: @planned_workout %>
+        <% else %>
+          <section class="plan" aria-label="Planned workout" tabindex="-1" data-program-target="editor">
+            <p class="plan-hint"><%= @program.planned_workouts.any? ? "Choose a workout to change it, or a free day to add one." : "Choose a day in the calendar to add the first workout." %></p>
+          </section>
+        <% end %>
+      </div>
+    </main>
+  <% end %>
+
+  <%= render "exercises/picker" unless turbo_frame_request? %>
+</div>

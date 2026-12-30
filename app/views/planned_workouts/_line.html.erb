@@ -1,0 +1,31 @@
+<%# locals: (exercise:, sets:, show_type:, done: false) -%>
+<%
+  set = sets.first
+  hold = exercise.hold?
+  fields = [
+    [ "sets", "sets", sets.size, "numeric" ],
+    [ "amount", hold ? "seconds" : "reps", hold ? seconds_text(set.target_seconds) : reps_text(set.target_reps_min, set.target_reps_max)&.delete_suffix(" reps")&.delete_suffix(" rep"), ("numeric" if hold) ],
+    [ "load", exercise.weighted? ? "load in kg" : "added load in kg, negative is assistance", load_text(set.target_load_kg, exercise), ("decimal" if exercise.weighted?) ],
+    [ "rpe", "RPE", plain_number(set.target_rpe), "decimal" ],
+    [ "rest", "rest", clock(set.rest_seconds), nil ]
+  ]
+%>
+<div class="plan-line" data-planned-workout-target="line" data-sets="<%= set_documents(sets.uniq) %>">
+  <div class="plan-type" data-part="type" <%= "hidden" unless show_type %>>
+    <% if done %>
+      <span><%= ProgramsHelper::SET_TYPE_NAMES.fetch(set.set_type) %></span>
+    <% else %>
+      <span class="plan-select">
+        <%= select_tag nil, options_for_select(ProgramsHelper::SET_TYPE_NAMES.invert, set.set_type), data: { field: "type" }, aria: { label: "Kind of sets" } %>
+      </span>
+      <button type="button" class="plan-icon-button" aria-label="Remove these sets" title="Remove these sets" data-part="removeLine" data-action="planned-workout#removeLine"><%= plan_icon "M5 5l14 14M19 5L5 19" %></button>
+    <% end %>
+  </div>
+  <div class="plan-fields">
+    <% fields.each do |field, label, value, inputmode| %>
+      <%= tag.input type: "text", value:, inputmode:, placeholder: "–", autocomplete: "off", spellcheck: false, readonly: done, enterkeyhint: "next",
+            data: { field:, label: }, aria: { label: "#{exercise.name}, #{label}" } %>
+    <% end %>
+  </div>
+  <p class="plan-problem" data-part="problem" hidden></p>
+</div>

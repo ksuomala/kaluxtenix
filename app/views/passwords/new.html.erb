@@ -1,8 +1,14 @@
-<h1>Forgot your password?</h1>
+<div class="narrow">
+  <%= render "layouts/header", title: "Forgot your password?" %>
 
-<%= tag.div(flash[:alert], style: "color:red") if flash[:alert] %>
+  <main>
+    <%= form_with url: passwords_path, class: "boxes boxes-strong" do |form| %>
+      <label class="field">Email address
+        <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username" %>
+      </label>
+      <%= form.button "Email reset instructions", class: "button button-primary" %>
+    <% end %>
 
-<%= form_with url: passwords_path do |form| %>
-  <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "Enter your email address", value: params[:email_address] %><br>
-  <%= form.submit "Email reset instructions" %>
-<% end %>
+    <%= link_to "Back to sign in", new_session_path, class: "text-link" %>
+  </main>
+</div>

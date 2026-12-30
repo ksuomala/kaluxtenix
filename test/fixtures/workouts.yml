@@ -1,0 +1,1 @@
+# Empty on purpose: loading fixtures then clears the rows that db:seed:replant leaves behind.

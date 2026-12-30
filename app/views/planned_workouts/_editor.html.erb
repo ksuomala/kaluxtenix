@@ -1,0 +1,95 @@
+<%# locals: (planned_workout:) -%>
+<%
+  program = planned_workout.program
+  workout = planned_workout.latest_workout
+  done = planned_workout.done?
+  results = latest_results(planned_workout)
+  week_dates = [ *1..program.week_count, planned_workout.week ].compact.uniq.map do |week|
+    [ [ "Week #{week}", (l date_of(program, week), format: :day_and_month if program.starts_on) ].compact.join(", "), week ]
+  end
+  days = (1..7).map { |day| [ weekday(day), day ] }
+%>
+
+<%= tag.section class: "plan", tabindex: -1, data: { program_target: "editor" },
+      aria: { label: planned_workout.new_record? ? "New workout" : "#{planned_workout.name}, #{day_text(program, planned_workout.week, planned_workout.day)}" } do %>
+  <%= tag.form novalidate: true, class: "plan-form", data: ({
+        controller: "planned-workout",
+        planned_workout_exercise_picker_outlet: "#exercise-picker",
+        planned_workout_url_value: planned_workout.new_record? ? program_planned_workouts_path(program) : planned_workout_path(planned_workout),
+        planned_workout_method_value: planned_workout.new_record? ? "POST" : "PATCH",
+        planned_workout_id_value: planned_workout.id,
+        planned_workout_version_value: version_of(planned_workout),
+        planned_workout_reset_url_value: planned_workout.new_record? ? program_path(program, week: planned_workout.week) : planned_workout_path(planned_workout),
+        action: "submit->planned-workout#save input->planned-workout#edited change->planned-workout#tidy focusin->planned-workout#select " \
+          "keydown.enter->planned-workout#next keydown.meta+enter->planned-workout#save keydown.ctrl+enter->planned-workout#save " \
+          "exercise-picker:chosen@document->planned-workout#add mousedown@document->planned-workout#keepFocus click@document->planned-workout#guard:capture " \
+          "beforeunload@window->planned-workout#warn"
+      } unless done) do %>
+    <% if workout && !done %>
+      <p class="notice">In progress. Changes here do not reach the workout you have started.</p>
+    <% end %>
+    <div class="boxes plan-head">
+      <% if done %>
+        <div class="plan-done">
+          <h2><%= planned_workout.name %></h2>
+          <span class="muted"><%= day_text(program, planned_workout.week, planned_workout.day) %></span>
+        </div>
+      <% else %>
+        <label class="field plan-name">Name
+          <input type="text" value="<%= planned_workout.name %>" autocomplete="off" autocapitalize="sentences" enterkeyhint="next"
+                 <%= "autofocus" if planned_workout.new_record? %> data-planned-workout-target="name">
+          <span class="programs-problem" data-part="problem" hidden></span>
+        </label>
+        <label class="field plan-select">Week
+          <%= select_tag nil, options_for_select([ ([ "No week", nil ] unless planned_workout.week), *week_dates ].compact, planned_workout.week),
+                data: { planned_workout_target: "week" } %>
+        </label>
+        <label class="field plan-select">Day
+          <%= select_tag nil, options_for_select([ ([ "No day", nil ] unless planned_workout.day), *days ].compact, planned_workout.day),
+                data: { planned_workout_target: "day" } %>
+        </label>
+      <% end %>
+      <div class="plan-labels" aria-hidden="true" data-planned-workout-target="labels">
+        <span>Sets</span><span>Reps or time</span><span>Load</span><span>RPE</span><span>Rest</span>
+      </div>
+    </div>
+    <%= tag.p planned_workout.notes, class: "programs-notes muted" if planned_workout.notes? %>
+
+    <div class="plan-blocks" data-planned-workout-target="blocks">
+      <% SetBlocks.new(planned_workout.planned_sets).each do |block| %>
+        <% stored = block.sets.sort_by(&:position) %>
+        <%= render layout: "planned_workouts/block", locals: { superset_group: stored.first.superset_group, set_ids: stored.map(&:id), superset: block.superset?, done: } do %>
+          <% stored.group_by(&:exercise).each do |exercise, sets| %>
+            <%= render "planned_workouts/exercise", exercise:, lines: set_lines(sets), done:, results: results[exercise.id] %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <% unless done %>
+      <button type="button" class="button" data-planned-workout-target="addButton" data-action="planned-workout#pick">Add exercise</button>
+
+      <div class="notice notice-alert" role="alert" hidden data-planned-workout-target="notice"></div>
+      <div class="plan-save" data-planned-workout-target="saveBar" <%= "hidden" unless planned_workout.new_record? %>>
+        <button class="button button-primary" data-planned-workout-target="saveButton"><%= planned_workout.new_record? ? "Save workout" : "Save changes" %></button>
+        <button type="button" class="button" data-action="planned-workout#discard">Discard</button>
+      </div>
+      <div class="plan-saved" hidden data-program-target="saved" data-planned-workout-target="saved">
+        <p role="status"><%= check_icon %>Workout saved</p>
+        <button type="button" class="plan-to-calendar" data-action="program#showCalendar">Show calendar</button>
+      </div>
+      <p class="visually-hidden" role="status" data-planned-workout-target="announcement"></p>
+
+      <template data-planned-workout-target="blockTemplate"><%= render(layout: "planned_workouts/block") { } %></template>
+      <% Exercise::TRACKING_TYPES.each do |tracking_type| %>
+        <template data-planned-workout-target="exerciseTemplate" data-tracking-type="<%= tracking_type %>">
+          <%= render "planned_workouts/exercise", exercise: Exercise.new(tracking_type:), lines: [ [ PlannedSet.new(exercise: Exercise.new(tracking_type:)) ] * 3 ] %>
+        </template>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% if planned_workout.persisted? %>
+    <%= render "planned_workouts/actions", planned_workout:, workout:, week_dates:, days: %>
+  <% end %>
+<% end %>

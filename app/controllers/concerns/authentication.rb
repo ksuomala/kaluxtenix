@@ -18,7 +18,12 @@ module Authentication
     end
 
     def require_authentication
-      resume_session || request_authentication
+      resume_session && !sent_by_another_user? || request_authentication
+    end
+
+    # A page can still be open when someone else signs in to the same browser.
+    def sent_by_another_user?
+      request.headers["X-User"].present? && request.headers["X-User"] != Current.user.id
     end
 
     def resume_session
@@ -30,7 +35,9 @@ module Authentication
     end
 
     def request_authentication
-      session[:return_to_after_authenticating] = request.url
+      return head :unauthorized if request.format.json?
+
+      session[:return_to_after_authenticating] = request.url if request.get? || request.head?
       redirect_to new_session_path
     end
 

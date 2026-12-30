@@ -1,0 +1,24 @@
+<%# locals: (exercise:, lines:, results: nil, done: false) -%>
+<div class="plan-exercise" role="group" aria-label="<%= exercise.name %>" data-planned-workout-target="exercise" data-tracking-type="<%= exercise.tracking_type %>">
+  <div class="plan-title">
+    <div>
+      <h3 data-part="name"><%= exercise.name %></h3>
+      <%= tag.span results, class: "plan-results" if results %>
+    </div>
+    <% unless done %>
+      <button type="button" class="plan-icon-button" aria-label="Move up" title="Move up" data-part="up" data-action="planned-workout#move" data-planned-workout-step-param="-1"><%= plan_icon "M12 20V5M5 12l7-7 7 7" %></button>
+      <button type="button" class="plan-icon-button" aria-label="Move down" title="Move down" data-part="down" data-action="planned-workout#move" data-planned-workout-step-param="1"><%= plan_icon "M12 4v15M5 12l7 7 7-7" %></button>
+      <button type="button" class="plan-icon-button" aria-label="Remove" title="Remove" data-part="remove" data-action="planned-workout#remove"><%= plan_icon "M5 5l14 14M19 5L5 19" %></button>
+    <% end %>
+  </div>
+  <% lines.each do |sets| %>
+    <%= render "planned_workouts/line", exercise:, sets:, done:, show_type: lines.many? || !sets.first.working_set? %>
+  <% end %>
+  <% unless done %>
+    <div class="plan-more">
+      <button type="button" class="plan-text-button" data-action="planned-workout#addWarmup">Add warm-up</button>
+      <button type="button" class="plan-text-button" data-action="planned-workout#addLine">Add sets</button>
+      <button type="button" class="plan-text-button" data-part="join" data-action="planned-workout#join">Superset with next</button>
+    </div>
+  <% end %>
+</div>
