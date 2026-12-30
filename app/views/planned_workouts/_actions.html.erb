@@ -1,0 +1,38 @@
+<%# locals: (planned_workout:, workout:, week_dates:, days:) -%>
+<%
+  program = planned_workout.program
+  later = planned_workout.later_weeks
+  copy_weeks = [ ([ "Weeks #{later.first} to #{later.last}", "later" ] if later.many?), *week_dates ].compact
+  copying = { action: "submit->program#copy", program_occupied_param: occupied_days(planned_workout) }
+  removing = {
+    action: "submit->program#confirm", program_title_param: "Remove #{planned_workout.name}?",
+    program_text_param: "#{day_text(program, planned_workout.week, planned_workout.day)}. #{workout ? "The workout you logged stays in your log." : "Its exercises are deleted too."}",
+    program_button_param: "Remove workout", drops_changes: true
+  }
+%>
+<div class="plan-actions">
+  <% if workout %>
+    <%= link_to workout.finished_at? ? "Open the logged workout" : "Continue this workout", workout_path(workout), class: "button", data: { turbo_frame: "_top" } %>
+  <% else %>
+    <%= button_to "Start this workout", workouts_path, params: { planned_workout_id: planned_workout.id }, class: "button", form: { data: { turbo_frame: "_top" } } %>
+  <% end %>
+
+  <div class="boxes plan-more-actions">
+    <% if planned_workout.week && planned_workout.day && planned_workout.week < Program::MAX_WEEKS %>
+      <%= button_to "Copy to next week", copy_planned_workout_path(planned_workout), class: "programs-action",
+            params: { week: planned_workout.week + 1, day: planned_workout.day, replace: false }, form: { data: copying } %>
+    <% end %>
+    <%= button_to "Remove workout", planned_workout_path(planned_workout), method: :delete, class: "programs-action",
+          form: { data: (removing if planned_workout.planned_sets.any? || workout) } %>
+    <%= form_with url: copy_planned_workout_path(planned_workout), class: "plan-copy", data: copying do |form| %>
+      <%= form.hidden_field :replace, value: false, id: nil %>
+      <label class="field plan-select">Copy to week
+        <%= form.select :week, options_for_select(copy_weeks, planned_workout.week), {}, id: nil %>
+      </label>
+      <label class="field plan-select">Day
+        <%= form.select :day, options_for_select(days, (planned_workout.day.to_i % 7) + 1), {}, id: nil %>
+      </label>
+      <%= form.button "Copy", class: "programs-action" %>
+    <% end %>
+  </div>
+</div>

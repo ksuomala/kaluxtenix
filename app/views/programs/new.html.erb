@@ -1,0 +1,7 @@
+<div class="programs programs-narrow">
+  <%= render "layouts/header", title: "New program" %>
+
+  <main>
+    <%= render "form", program: @program, problems: @problems || {}, submit: "Create program" %>
+  </main>
+</div>

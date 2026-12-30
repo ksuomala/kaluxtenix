@@ -1,0 +1,37 @@
+<div class="programs programs-list-page" data-controller="program" data-action="turbo:fetch-request-error@document->program#sayOffline">
+  <%= render "layouts/header", title: "Programs" %>
+
+  <main>
+    <% if @programs.any? %>
+      <ul class="programs-list">
+        <% @programs.each do |program| %>
+          <li class="boxes programs-row<%= " boxes-strong" if program.active? %>">
+            <%= link_to program, class: "box programs-link" do %>
+              <span class="programs-name"><%= program.name %></span>
+              <span class="muted"><%= tag.strong("Active", class: "programs-active") + ", " if program.active? %><%= program_period(program) %></span>
+            <% end %>
+            <% unless program.active? %>
+              <%= button_to "Make active", program_path(program), method: :patch, params: { program: { active: true } },
+                    class: "programs-action", aria: { label: "Make #{program.name} active" } %>
+            <% end %>
+            <%= button_to "Delete", program_path(program), method: :delete, class: "programs-action programs-delete", aria: { label: "Delete #{program.name}" },
+                  form: { data: {
+                    action: "submit->program#confirm", program_title_param: "Delete #{program.name}?",
+                    program_text_param: "Its planned workouts are deleted too. Workouts you have logged stay in your log.",
+                    program_button_param: "Delete program"
+                  } } %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="programs-notes muted">No programs yet.</p>
+    <% end %>
+
+    <%= link_to "New program", new_program_path, class: "button#{" button-primary" if @programs.empty?}" %>
+  </main>
+
+  <footer class="programs-footer muted">
+    <span><%= Current.user.email_address %></span>
+    <%= button_to "Sign out", session_path, method: :delete, class: "programs-sign-out" %>
+  </footer>
+</div>

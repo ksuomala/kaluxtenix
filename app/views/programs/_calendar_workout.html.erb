@@ -1,0 +1,15 @@
+<%# locals: (workout:, selected:, day: nil) -%>
+<% state = workout_state(workout) %>
+<%= link_to workout, class: "calendar-workout#{" calendar-started" if state}", data: { action: "program#reveal" },
+      aria: { current: ("true" if selected), label: [ workout.name, day_text(workout.program, workout.week, workout.day), state ].compact.join(", ") } do %>
+  <span class="calendar-name">
+    <span><%= workout.name %></span>
+    <% if state == "done" %><%= check_icon size: 16 %><% elsif state %><span class="calendar-state">In progress</span><% end %>
+  </span>
+  <%= tag.span day, class: "calendar-where" if day %>
+  <span class="calendar-lifts">
+    <% main_lifts(workout).each do |name, figure| %>
+      <span class="calendar-lift"><span><%= name %></span> <span><%= figure %></span></span>
+    <% end %>
+  </span>
+<% end %>

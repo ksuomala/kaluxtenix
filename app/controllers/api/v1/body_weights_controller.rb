@@ -16,25 +16,19 @@ class Api::V1::BodyWeightsController < Api::V1::BaseController
   def update
     created = false
     body_weight = write do
-      record = on_date.find_or_initialize_by(measured_on: date)
-      created = record.new_record? || record.deleted?
-      record.deleted_at = nil
+      record = BodyWeight.entry_for(current_user, date)
+      created = record.new_record? || record.deleted_at_changed?
       write_document(record)
     end
     render_record body_weight, status: created ? :created : :ok
   end
 
   def destroy
-    write { on_date.find_by!(measured_on: date).soft_delete! }
+    write { BodyWeight.on(current_user, date).first!.soft_delete! }
     head :no_content
   end
 
   private
-    # NULLs sort first in a descending Postgres order, so a live entry wins over deleted ones.
-    def on_date
-      BodyWeight.where(user: current_user).order(deleted_at: :desc)
-    end
-
     def date
       date_param(:date)
     end

@@ -1,0 +1,10 @@
+<%# locals: (superset_group: nil, set_ids: [], superset: false, done: false) -%>
+<div class="plan-block boxes boxes-strong" data-planned-workout-target="block" data-superset-group="<%= superset_group %>" data-set-ids="<%= set_ids.to_json %>">
+  <div class="plan-superset" data-part="superset" <%= "hidden" unless superset %>>
+    <span>Superset, alternate each set</span>
+    <% unless done %>
+      <button type="button" class="plan-text-button" data-part="split" data-action="planned-workout#split">Split superset</button>
+    <% end %>
+  </div>
+  <%= yield %>
+</div>

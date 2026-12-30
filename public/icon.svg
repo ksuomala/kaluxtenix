@@ -1,3 +1,4 @@
-<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="256" cy="256" r="256" fill="red"/>
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <path fill="#5b9dff" d="M0 0h512v512H0z"/>
+  <path fill="none" stroke="#0f1012" stroke-width="52" stroke-linecap="square" d="M136 264l80 80 160-176"/>
 </svg>

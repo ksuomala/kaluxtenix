@@ -1,0 +1,117 @@
+<%= render "log/head" %>
+<% log = WorkoutLog.new(@workout) %>
+<% finished, total, done, current = @workout.finished_at?, log.sets.size, log.finished_sets.size, log.current_set %>
+<% planned_notes = @workout.planned_workout&.notes %>
+
+<%= tag.div class: "log", data: {
+      controller: "log", log_exercise_picker_outlet: "#exercise-picker",
+      log_url_value: workout_path(@workout), log_workout_value: log.to_json,
+      action: "click->log#ignoreDoubleTap:capture exercise-picker:chosen->log#addExercise " \
+        "visibilitychange@document->log#visibilityChanged pageshow@window->log#restored pagehide@window->log#commitFocused " \
+        "turbo:before-render@document->log#commitFocused turbo:fetch-request-error@document->log#stayHere"
+    } do %>
+  <%= render "layouts/header", title: @workout.name do %>
+    <span class="bar-cell" data-log-target="progress"><%= "#{done} of " unless done == total && (finished || total.zero?) %><%= pluralize(total, "set") %></span>
+    <%= tag.span class: "bar-cell log-elapsed", hidden: finished, data: { log_target: "running" } do %>
+      <span data-log-target="elapsed"><%= clock((Time.current - @workout.started_at).to_i) %></span> elapsed
+    <% end %>
+    <%= tag.span l(@workout.started_at.to_date, format: :short_day), class: "bar-cell", hidden: !finished, data: { log_target: "finished" } %>
+  <% end %>
+
+  <%= tag.div class: "log-columns", hidden: total.zero?, aria: { hidden: true }, data: { log_target: "columns" } do %>
+    <span>Set</span><span>Last time</span><span>kg</span><span>Reps</span><span>RPE</span><span>Done</span>
+  <% end %>
+
+  <main data-action="focusin->log#selectText input->log#noticeTyping focusout->log#commit keydown.enter->log#advance">
+    <%= tag.p hidden: !finished, class: "log-note", data: { log_target: "finished" } do -%>
+      <%= l @workout.started_at, format: "%A %-d %B %Y, %H:%M" %>, <span data-log-target="duration"><%= pluralize(((@workout.finished_at - @workout.started_at) / 60).round, "minute") if finished %></span>
+    <% end %>
+    <%= tag.p planned_notes, class: "log-note" if planned_notes.present? %>
+
+    <div class="log-blocks" data-log-target="blocks"><%= render partial: "workouts/block", collection: log.blocks, locals: { log: } %></div>
+    <%= tag.p "No exercises yet.", class: "log-note", hidden: total.positive?, data: { log_target: "empty" } %>
+
+    <%= tag.button "Add exercise", type: "button", class: [ "button", { "button-primary": total.zero? } ], data: { log_target: "add", action: "log#openPicker" } %>
+    <label class="field log-text">Workout note
+      <textarea name="workout_notes" rows="2" maxlength="5000" data-log-target="notes"><%= @workout.notes %></textarea>
+    </label>
+    <%= tag.button "Finish workout", type: "button", class: "button", hidden: finished || done == total, data: { log_target: "finish", action: "log#finishWorkout" } %>
+    <button type="button" class="log-discard" data-action="log#discard">Discard workout</button>
+  </main>
+
+  <div class="log-dock">
+    <p class="log-status" role="status" data-log-target="status" hidden>
+      <span data-log-target="statusText"></span>
+      <%= link_to "Sign in", request.path, hidden: true, data: { turbo: false, log_target: "signIn" } %>
+    </p>
+    <%= tag.section aria: { label: "Rest timer" }, hidden: finished, data: { log_target: "timer" } do %>
+      <div class="log-rest-line"><div data-log-target="restLine"></div></div>
+      <div class="log-rest" data-log-target="rest" hidden>
+        <button type="button" aria-label="Shorten rest by 15 seconds" data-action="log#shiftRest" data-log-seconds-param="-15">−15 s</button>
+        <div class="log-rest-left" role="timer">Rest <span data-log-target="restLeft"></span> of <span data-log-target="restTotal"></span></div>
+        <button type="button" aria-label="Lengthen rest by 15 seconds" data-action="log#shiftRest" data-log-seconds-param="15">+15 s</button>
+        <button type="button" aria-label="Skip rest" data-action="log#skipRest">Skip</button>
+      </div>
+      <div class="log-next" data-log-target="next">
+        <p role="status"><strong data-log-target="restOver" hidden>Rest over</strong> <span data-log-target="nextText"><%=
+          if current
+            "Next: #{set_title(log.blocks.find { |block| block.sets.include?(current) }, current)}"
+          else
+            total.zero? ? "No sets yet" : "All sets done"
+          end
+        %></span></p>
+        <%= tag.button "Start rest", type: "button", hidden: !current, data: { log_target: "startRest", action: "log#startRest" } %>
+        <%= tag.button "Finish workout", type: "button", class: "button-primary", hidden: total.zero? || done < total, data: { log_target: "allDone", action: "log#finishWorkout" } %>
+        <%= tag.button "Reopen workout", type: "button", hidden: true, data: { log_target: "reopen", action: "log#reopen" } %>
+      </div>
+    <% end %>
+  </div>
+
+  <dialog class="log-menu" aria-label="Set options" data-log-target="setMenu" data-action="click->log#dismiss">
+    <div class="log-menu-list" data-part="list"></div>
+    <form method="dialog"><button class="button">Close</button></form>
+  </dialog>
+
+  <dialog class="log-menu" aria-label="Exercise options" data-log-target="exerciseMenu" data-action="click->log#dismiss input->log#noticeTyping focusout->log#commit">
+    <div class="log-menu-list" data-part="list"></div>
+    <form method="dialog"><button class="button" autofocus>Close</button></form>
+  </dialog>
+
+  <dialog class="log-menu" aria-label="Confirm" data-log-target="confirm" data-action="click->log#dismiss">
+    <form method="dialog" class="boxes boxes-strong log-confirm">
+      <p class="box" data-part="question"></p>
+      <button class="button" data-part="keep"></button>
+      <button class="button" value="yes" data-part="proceed"></button>
+    </form>
+  </dialog>
+
+  <template data-log-target="setOptions">
+    <section class="boxes">
+      <h2 class="box" data-part="title"></h2>
+      <div class="log-types" role="group" aria-label="Set type">
+        <% LogHelper::SET_TYPE_NAMES.each do |type, name| %>
+          <button type="button" data-type="<%= type %>" data-action="log#changeType"><%= name %></button>
+        <% end %>
+      </div>
+      <button type="button" class="button" data-action="log#removeSet">Remove set</button>
+    </section>
+  </template>
+
+  <template data-log-target="exerciseOptions">
+    <section class="boxes">
+      <h2 class="box" data-part="title"></h2>
+      <label class="field log-text">Note for this exercise, shown in every workout
+        <textarea name="exercise_notes" rows="2" maxlength="5000"></textarea>
+      </label>
+      <button type="button" class="button" data-action="log#removeExercise">Remove exercise</button>
+    </section>
+  </template>
+
+  <% Exercise::TRACKING_TYPES.each do |tracking_type| %>
+    <template data-log-target="blockTemplate" data-tracking-type="<%= tracking_type %>">
+      <%= render "workouts/block", log:, block: SetBlocks.new([ WorkoutSet.new(exercise: Exercise.new(name: "", tracking_type:)) ]).first %>
+    </template>
+  <% end %>
+
+  <%= render "exercises/picker" %>
+<% end %>

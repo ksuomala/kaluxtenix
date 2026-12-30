@@ -1,11 +1,18 @@
-<%= tag.div(flash[:alert], style: "color:red") if flash[:alert] %>
-<%= tag.div(flash[:notice], style: "color:green") if flash[:notice] %>
+<div class="narrow">
+  <%= render "layouts/header", title: "Sign in to Kaluxtenix" %>
 
-<%= form_with url: session_path do |form| %>
-  <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "Enter your email address", value: params[:email_address] %><br>
-  <%= form.password_field :password, required: true, autocomplete: "current-password", placeholder: "Enter your password", maxlength: 72 %><br>
-  <%= form.submit "Sign in" %>
-<% end %>
-<br>
+  <main>
+    <%= form_with url: session_path, class: "boxes boxes-strong" do |form| %>
+      <%= form.hidden_field :time_zone, data: { controller: "time-zone" } %>
+      <label class="field">Email address
+        <%= form.email_field :email_address, required: true, autofocus: params[:email_address].blank?, autocomplete: "username", value: params[:email_address] %>
+      </label>
+      <label class="field">Password
+        <%= form.password_field :password, required: true, autofocus: params[:email_address].present?, autocomplete: "current-password", maxlength: 72 %>
+      </label>
+      <%= form.button "Sign in", class: "button button-primary" %>
+    <% end %>
 
-<%= link_to "Forgot password?", new_password_path %>
+    <%= link_to "Forgot password?", new_password_path, class: "text-link" %>
+  </main>
+</div>

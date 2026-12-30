@@ -9,16 +9,27 @@ Needs the Ruby in `.ruby-version` and a local Postgres server.
 
     bin/setup
 
-This creates the databases and seeds a development login: `dev@example.com` / `password`.
+This creates the databases and seeds a development login: `dev@example.com` / `password`, with a sample program and past workouts.
 
 There is no public sign-up. Create an account from the command line; it asks for the password:
 
     bin/rails 'users:create[you@example.com]'
 
+## Web UI
+
+- **Log** (`/`) starts the next workout of the active program, or an empty one, and is where sets are logged.
+- **Program** (`/programs`) is for creating programs: a calendar of weeks and days, and an editor for each workout.
+- **Weight** (`/weight`) takes one body weight a day and shows the 7-day average.
+
+Hotwire with plain CSS, no Node build. While logging, every change is first kept in the browser (`app/javascript/lib/outbox.js`)
+and sent until the server confirms it, so a lost connection does not lose sets. Loading a page does need a connection.
+Sets are grouped, numbered and formatted both in Ruby and in JavaScript (`workout_state.js`, `format.js`); a system test compares the two.
+
 ## Tests
 
-    bin/rails test   # tests only
-    bin/ci           # everything: style, security checks, tests and seeds
+    bin/rails test          # tests only
+    bin/rails test:system   # main flows in headless Chrome
+    bin/ci                  # everything else: style, security checks, tests and seeds
 
 ## API tokens
 

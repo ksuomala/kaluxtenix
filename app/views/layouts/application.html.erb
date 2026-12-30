@@ -1,18 +1,23 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <title><%= content_for(:title) || "Kaluxtenix" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#17191c">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="application-name" content="Kaluxtenix">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <%= tag.meta name: "user", content: Current.user.id if authenticated? %>
 
+    <%# Turbo would show an old copy while the page loads, and drop what is typed or opened in it. %>
+    <%= tag.meta name: "turbo-cache-control", content: content_for(:turbo_cache) || "no-preview" %>
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+    <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -24,6 +29,15 @@
   </head>
 
   <body>
+    <% if authenticated? %>
+      <nav class="nav" aria-label="Main">
+        <span class="nav-brand">Kaluxtenix</span>
+        <%= nav_link "Log", root_path, "log", "workouts" %>
+        <%= nav_link "Program", Current.user.programs.find_by(active: true) || programs_path, "programs", "planned_workouts" %>
+        <%= nav_link "Weight", weight_path, "weight" %>
+      </nav>
+    <% end %>
+
     <%= yield %>
   </body>
 </html>

@@ -1,0 +1,8 @@
+<%# locals: (exercise:) -%>
+<li>
+  <%= tag.button type: "button", class: "box picker-option",
+        data: { exercise_picker_target: "option", action: "exercise-picker#choose", **exercise.slice(:id, :name, :tracking_type) } do %>
+    <span><%= exercise.name %></span>
+    <span class="muted"><%= exercise.primary_muscle %></span>
+  <% end %>
+</li>

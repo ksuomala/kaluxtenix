@@ -1,0 +1,23 @@
+<%# locals: (program:, problems: {}, submit:) -%>
+<% focused = problems.keys.first || ("name" if program.new_record?) %>
+<%= form_with model: program, class: "programs-form", data: { turbo_frame: "_top" } do |form| %>
+  <div class="boxes boxes-strong">
+    <label class="field">Name
+      <%= form.text_field :name, required: true, autofocus: focused == "name", autocomplete: "off", autocapitalize: "sentences",
+            aria: ({ invalid: true, describedby: "name-problem" } if problems["name"]) %>
+      <%= tag.span "Name #{problems["name"]}.", id: "name-problem", class: "programs-problem" if problems["name"] %>
+    </label>
+    <label class="field">Starts on, weeks run Monday to Sunday
+      <%= form.date_field :starts_on, autofocus: focused == "starts_on", aria: ({ invalid: true, describedby: "starts-on-problem" } if problems["starts_on"]) %>
+      <%= tag.span "This #{problems["starts_on"]}.", id: "starts-on-problem", class: "programs-problem" if problems["starts_on"] %>
+    </label>
+    <% if program.new_record? %>
+      <label class="field">Weeks
+        <%= form.text_field :weeks, value: program.weeks_before_type_cast, required: true, inputmode: "numeric", autocomplete: "off", autofocus: focused == "weeks",
+              aria: ({ invalid: true, describedby: "weeks-problem" } if problems["weeks"]) %>
+        <%= tag.span "Type a number from 1 to #{Program::MAX_WEEKS}.", id: "weeks-problem", class: "programs-problem" if problems["weeks"] %>
+      </label>
+    <% end %>
+  </div>
+  <%= form.button submit, class: "button button-primary" %>
+<% end %>

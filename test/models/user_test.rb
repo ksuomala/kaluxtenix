@@ -15,4 +15,15 @@ class UserTest < ActiveSupport::TestCase
   test "password needs at least 8 characters" do
     assert_not User.new(email_address: "new@example.com", password: "short").valid?
   end
+
+  test "takes the browser's time zone only while it has none of its own" do
+    user = users(:one)
+    user.adopt_time_zone("Mars/Olympus")
+    user.adopt_time_zone(nil)
+    assert_equal "UTC", user.reload.time_zone
+
+    user.adopt_time_zone("Europe/Helsinki")
+    user.adopt_time_zone("Asia/Tokyo")
+    assert_equal "Europe/Helsinki", user.reload.time_zone
+  end
 end

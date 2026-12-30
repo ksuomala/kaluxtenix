@@ -1,0 +1,81 @@
+<%# locals: (program:, selected:, week:) -%>
+<%
+  weeks = 1..program.week_count
+  cells = program.planned_workouts.group_by { |workout| [ workout.week, workout.day ] }
+  used_days = cells.keys.filter_map { |used_week, day| day if used_week }.uniq
+  rest_days = used_days.size < 3 ? [] : (1..7).to_a - used_days
+  elsewhere = program.planned_workouts.reject { |workout| workout.day && weeks.cover?(workout.week) }
+%>
+
+<div class="weeks" role="group" aria-label="Weeks">
+  <% weeks.each do |number| %>
+    <button type="button" class="<%= "weeks-now" if number == program.current_week %>" aria-pressed="<%= number == week %>"
+            data-program-target="weekButton" data-action="program#showWeek" data-program-week-param="<%= number %>">
+      <span>Week <%= number %><%= tag.span ", this week", class: "visually-hidden" if number == program.current_week %></span>
+      <%= tag.span l(date_of(program, number), format: :day_and_month), class: "weeks-date" if program.starts_on %>
+    </button>
+  <% end %>
+</div>
+
+<table class="calendar" aria-label="Training calendar">
+  <colgroup>
+    <col class="calendar-week-column">
+    <% (1..7).each do |day| %><col class="<%= "calendar-rest-column" if day.in?(rest_days) %>"><% end %>
+  </colgroup>
+  <thead>
+    <tr>
+      <th scope="col">Week</th>
+      <% (1..7).each do |day| %><th scope="col"><%= short_weekday(day) %></th><% end %>
+    </tr>
+  </thead>
+  <tbody>
+    <% weeks.each do |number| %>
+      <% planned = program.planned_workouts.count { |workout| workout.week == number } %>
+      <% moving = program.planned_workouts.any? { |workout| workout.week.to_i > number } %>
+      <tr data-program-target="week" data-week="<%= number %>" class="<%= "calendar-shown" if number == week %>">
+        <th scope="row" class="<%= "calendar-now" if number == program.current_week %>">
+          <span class="calendar-week">Week <%= number %><%= tag.span ", this week", class: "visually-hidden" if number == program.current_week %></span>
+          <%= tag.span l(date_of(program, number), format: :day_and_month), class: "calendar-date" if program.starts_on %>
+          <% if weeks.many? %>
+            <%= button_to program_week_path(program, number), method: :delete, class: "calendar-remove", aria: { label: "Remove week #{number}" },
+                  form: { data: ({
+                    action: "submit->program#confirm", program_title_param: "Remove week #{number}?",
+                    program_text_param: [
+                      ("This deletes #{pluralize(planned, "planned workout")}. Workouts you have logged stay in your log." if planned.positive?),
+                      ("Later weeks move one week earlier." if moving)
+                    ].compact.join(" "),
+                    program_button_param: "Remove week"
+                  } if planned.positive? || moving) } do %>Remove<span class="calendar-narrow-only"> week <%= number %></span><% end %>
+          <% end %>
+        </th>
+        <% (1..7).each do |day| %>
+          <% workouts = cells.fetch([ number, day ], []) %>
+          <% adding = selected&.new_record? && [ selected.week, selected.day ] == [ number, day ] %>
+          <td class="<%= "calendar-rest" if day.in?(rest_days) %>">
+            <span class="calendar-day" aria-hidden="true"><%= short_weekday(day) %></span>
+            <div class="calendar-cell">
+              <% workouts.each do |workout| %>
+                <%= render "programs/calendar_workout", workout:, selected: workout == selected %>
+              <% end %>
+              <% if adding %>
+                <span class="calendar-workout" aria-current="true"><span class="calendar-name"><span>New<span class="calendar-add-what"> workout</span></span></span></span>
+              <% elsif workouts.empty? %>
+                <%= link_to new_program_planned_workout_path(program, week: number, day:), class: "calendar-add",
+                      aria: { label: "Add workout, #{day_text(program, number, day)}" }, data: { action: "program#reveal" } do %>Add<span class="calendar-add-what"> workout</span><% end %>
+              <% end %>
+            </div>
+          </td>
+        <% end %>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<% if elsewhere.any? %>
+  <section class="boxes calendar-elsewhere" aria-label="Workouts not in the calendar">
+    <h2 class="box">Not in the calendar</h2>
+    <% elsewhere.each do |workout| %>
+      <%= render "programs/calendar_workout", workout:, selected: workout == selected, day: day_text(program, workout.week, workout.day) %>
+    <% end %>
+  </section>
+<% end %>

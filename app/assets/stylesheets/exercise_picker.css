@@ -1,0 +1,128 @@
+.picker[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.picker-bar {
+  flex: none;
+  min-height: var(--bar-height);
+  display: flex;
+  justify-content: space-between;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.picker-bar h2 {
+  padding: 0 16px;
+  align-self: center;
+}
+
+.picker-close {
+  padding: 0 16px;
+  background: var(--raised);
+  border: 0;
+  border-left: 1px solid var(--line);
+  font-weight: 500;
+}
+
+.picker-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.picker-search {
+  flex: none;
+  padding-inline: 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.picker-results {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  overflow-y: auto;
+}
+
+.picker-option {
+  width: 100%;
+  min-height: 48px;
+  padding-inline: 16px;
+  background: var(--surface);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--large);
+  text-align: left;
+}
+
+.picker-option:focus-visible, .picker-option:active {
+  background: var(--raised);
+}
+
+.picker-option .muted {
+  flex: none;
+  max-width: 45%;
+  font-size: var(--base);
+  text-align: right;
+}
+
+.picker-empty {
+  padding: 16px;
+}
+
+ul:has(li) ~ .picker-empty {
+  display: none;
+}
+
+.picker-form {
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.picker-form > * {
+  flex: none;
+}
+
+.picker-kinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: inherit;
+}
+
+.picker-kinds label {
+  position: relative;
+  min-height: 64px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  background: var(--surface);
+  border: 2px solid var(--surface);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.picker-kinds input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.picker-kinds .muted {
+  font-size: var(--small);
+  font-weight: 400;
+}
+
+.picker-kinds label:has(:checked) {
+  background: var(--raised);
+  border-color: var(--accent);
+}
+
+.picker-kinds label:has(:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: -5px;
+}

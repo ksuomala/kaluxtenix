@@ -1,0 +1,74 @@
+<%= render "log/head" %>
+
+<div class="log" data-controller="outbox" data-action="turbo:fetch-request-error@document->outbox#showOffline">
+  <%= render "layouts/header", title: "Log" do %>
+    <span class="bar-cell"><%= l Date.current, format: :day %></span>
+  <% end %>
+
+  <main>
+    <p class="notice notice-alert" role="alert" data-outbox-target="offline" hidden>No connection. Try again in a moment.</p>
+    <p class="notice notice-alert" data-outbox-target="unsaved" hidden><a data-outbox-target="link">Open the workout with unsaved changes</a></p>
+
+    <% if @next_workout %>
+      <section class="boxes boxes-strong" aria-label="Next workout">
+        <div class="box">
+          <h2><%= @next_workout.name %></h2>
+          <span class="muted"><%= planned_day(@next_workout) %></span>
+        </div>
+        <%= tag.p @next_workout.notes, class: "log-note" if @next_workout.notes.present? %>
+        <% SetBlocks.new(@next_workout.planned_sets.includes(:exercise)).each do |block| %>
+          <div class="box log-exercise">
+            <span><%= block_title(block) %></span>
+            <span class="muted"><%= planned_block_text(block) %></span>
+          </div>
+        <% end %>
+        <%= button_to "Start #{@next_workout.name}", workouts_path, params: { planned_workout_id: @next_workout.id }, class: "button button-primary" %>
+      </section>
+    <% elsif @program %>
+      <div class="boxes">
+        <p class="box"><%= @program.planned_workouts.any? ? "All workouts of #{@program.name} are done." : "#{@program.name} has no workouts yet." %></p>
+        <%= link_to "Open #{@program.name}", @program, class: "button" %>
+      </div>
+    <% else %>
+      <div class="boxes">
+        <p class="box">You have no active program.</p>
+        <% if Current.user.programs.any? %>
+          <%= link_to "Go to programs", programs_path, class: "button" %>
+        <% else %>
+          <%= link_to "Create a program", new_program_path, class: "button" %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= button_to "Start empty workout", workouts_path, class: "button" %>
+
+    <% if @workouts_this_week.any? %>
+      <section class="boxes" aria-labelledby="this-week">
+        <h2 class="box" id="this-week">Also this week</h2>
+        <% @workouts_this_week.each do |planned_workout| %>
+          <div class="log-planned">
+            <span><%= planned_workout.name %></span>
+            <span class="muted"><%= planned_day(planned_workout) %></span>
+            <% if (workout = planned_workout.workouts.max_by(&:started_at)) %>
+              <%= link_to workout_path(workout), aria: { label: "Open #{planned_workout.name}, done" } do %><%= check_icon %><% end %>
+            <% else %>
+              <%= button_to "Start", workouts_path, params: { planned_workout_id: planned_workout.id }, aria: { label: "Start #{planned_workout.name}" } %>
+            <% end %>
+          </div>
+        <% end %>
+      </section>
+    <% end %>
+
+    <% if @recent_workouts.any? %>
+      <section class="boxes" aria-labelledby="recent">
+        <h2 class="box" id="recent">Recent workouts</h2>
+        <% @recent_workouts.each do |workout| %>
+          <%= link_to workout, class: "box log-recent" do %>
+            <span><%= workout.name %> <span class="muted"><%= workout.workout_sets.map { |set| set.exercise.name }.uniq.join(", ") %></span></span>
+            <span class="muted"><%= l workout.started_at.to_date, format: :short_day %></span>
+          <% end %>
+        <% end %>
+      </section>
+    <% end %>
+  </main>
+</div>

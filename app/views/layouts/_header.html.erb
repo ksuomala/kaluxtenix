@@ -1,0 +1,13 @@
+<% content_for :title, title %>
+
+<header class="bar">
+  <h1><%= title %></h1>
+  <%= yield %>
+</header>
+
+<% if alert || notice %>
+  <div class="notices" data-turbo-temporary>
+    <%= tag.div(alert, class: "notice notice-alert", role: "alert") if alert %>
+    <%= tag.div(notice, class: "notice", role: "status") if notice %>
+  </div>
+<% end %>

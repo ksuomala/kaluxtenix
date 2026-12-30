@@ -9,7 +9,7 @@ class WorkoutSet < ApplicationRecord
   scope :completed, -> { kept.where.not(completed_at: nil).joins(:workout).merge(Workout.kept) }
 
   validates :reps, :seconds, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
-  validates :rpe, inclusion: { in: 1..10 }, allow_nil: true
+  validates :rpe, numericality: { in: 1..10 }, allow_nil: true
   validates_load :load_kg
 
   validate :completed_set_has_results, if: -> { completed_at? && exercise }

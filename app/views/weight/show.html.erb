@@ -1,0 +1,26 @@
+<div class="weight" data-controller="weight" data-action="visibilitychange@document->weight#refreshOnNewDay">
+  <%= render "layouts/header", title: "Weight" do %>
+    <%= tag.span l(Date.current, format: :day), class: "bar-cell" unless @chosen %>
+  <% end %>
+
+  <main>
+    <div class="weight-column">
+      <%= render "entry" %>
+
+      <% if @trend.entries.any? %>
+        <%= render "trend", trend: @trend %>
+      <% else %>
+        <p class="boxes"><span class="box muted"><%= @latest ? "No weights in the last four weeks." : "Your average, chart and list of days show up here after the first weight." %></span></p>
+      <% end %>
+
+      <%= form_with url: weight_path, method: :get, class: "boxes weight-choose" do |form| %>
+        <label class="field">Add or correct another day
+          <%= form.date_field :date, value: (@chosen ? @date : Date.yesterday), min: WeightController::EARLIEST_DAY, max: Date.current, required: true %>
+        </label>
+        <%= form.button "Open day", name: nil, class: "button" %>
+      <% end %>
+    </div>
+
+    <%= render "days", trend: @trend if @trend.entries.any? %>
+  </main>
+</div>

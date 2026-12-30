@@ -12,6 +12,10 @@ class PlannedSet < ApplicationRecord
     attributes.slice(*COPIED_TO_WORKOUT).merge(exercise:)
   end
 
+  def repeats?(other)
+    copyable_attributes.except("position") == other.copyable_attributes.except("position")
+  end
+
   private
     def owner
       planned_workout&.user

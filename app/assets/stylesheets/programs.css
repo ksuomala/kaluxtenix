@@ -1,0 +1,756 @@
+.programs, .programs > turbo-frame {
+  display: contents;
+}
+
+/* Anything typed while another workout is loading would be lost. */
+.programs > turbo-frame[busy] {
+  pointer-events: none;
+}
+
+.programs-narrow {
+  --page-width: 440px;
+}
+
+.programs-list-page {
+  --page-width: 720px;
+}
+
+.programs-name, .calendar-name, .calendar-lift, .plan-title h3, .plan-done h2, .programs-notes {
+  overflow-wrap: anywhere;
+}
+
+.programs-form {
+  display: grid;
+  gap: 8px;
+}
+
+.programs-problem {
+  display: block;
+  padding-bottom: 8px;
+  color: var(--text);
+}
+
+.programs-list {
+  display: grid;
+  gap: 8px;
+}
+
+.programs-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.programs-row .box, .programs-row .programs-action {
+  grid-column: 1 / -1;
+}
+
+.programs-row .programs-link {
+  grid-column: 1;
+}
+
+.programs-row .programs-delete {
+  grid-area: 1 / 2;
+  color: var(--muted);
+}
+
+.programs-link {
+  min-height: 64px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  text-decoration: none;
+}
+
+.programs-name {
+  font-size: var(--large);
+  font-weight: 600;
+}
+
+.programs-active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.programs-action {
+  width: 100%;
+  min-height: var(--row-height);
+  padding: 0 16px;
+  background: var(--surface);
+  border: 0;
+  font-weight: 500;
+}
+
+.programs-notes {
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  white-space: pre-line;
+}
+
+.programs-period {
+  display: none;
+}
+
+.programs-columns, .programs-calendar, .programs-week-actions {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-content: start;
+}
+
+.programs-footer {
+  width: 100%;
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding: var(--page-padding);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.programs-footer span {
+  min-width: 0;
+}
+
+.programs-sign-out {
+  flex: none;
+  min-height: var(--row-height);
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+}
+
+.weeks {
+  padding: 0 1px 1px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+}
+
+.weeks button {
+  min-height: 50px;
+  margin: 0 -1px -1px 0;
+  padding: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--small);
+  font-weight: 500;
+}
+
+.weeks .weeks-date {
+  font-weight: 400;
+}
+
+.weeks .weeks-now {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.weeks [aria-pressed=true] {
+  position: relative;
+  border: 2px solid var(--accent);
+  color: var(--text);
+}
+
+.calendar, .calendar tbody {
+  display: block;
+}
+
+.calendar thead, .calendar colgroup, .calendar tr:not(.calendar-shown), .calendar-week, .calendar-date {
+  display: none;
+}
+
+.calendar tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+.calendar th {
+  order: 1;
+  padding: 0;
+  background: var(--surface);
+  font-weight: 400;
+}
+
+.calendar td {
+  padding: 0;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  background: var(--surface);
+}
+
+.calendar-day {
+  padding: 14px 0 0 12px;
+  color: var(--muted);
+}
+
+.calendar-cell {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  background: var(--line);
+}
+
+.calendar-workout {
+  min-height: 60px;
+  padding: 8px 10px;
+  display: block;
+  background: var(--surface);
+  border: 2px solid var(--surface);
+  color: var(--text);
+  font-size: var(--small);
+  text-decoration: none;
+}
+
+.calendar-started {
+  background: var(--raised);
+  border-color: var(--raised);
+}
+
+.calendar-workout[aria-current] {
+  background: var(--raised);
+  border-color: var(--accent);
+}
+
+.calendar-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--base);
+  font-weight: 600;
+}
+
+.calendar-state {
+  font-size: var(--small);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.calendar-where {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.calendar-lifts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  color: var(--muted);
+}
+
+.calendar-lift span + span {
+  white-space: nowrap;
+}
+
+.calendar-add {
+  min-height: 48px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: .3em;
+  background: var(--surface);
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.calendar-remove {
+  width: 100%;
+  min-height: var(--row-height);
+  padding: 0 12px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  text-align: left;
+}
+
+.plan {
+  min-width: 0;
+  outline: 0;
+}
+
+.plan, .plan-form, .plan-blocks, .plan-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.plan-blocks:empty {
+  display: none;
+}
+
+.plan-hint {
+  padding: 16px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.plan-head {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.plan-name, .plan-done {
+  grid-column: 1 / -1;
+}
+
+.plan-name input {
+  font-weight: 600;
+}
+
+.plan-done {
+  min-height: 64px;
+  padding: 8px 12px;
+  display: grid;
+  align-content: center;
+}
+
+.plan-done h2 {
+  font-size: var(--title);
+}
+
+.plan-select {
+  position: relative;
+}
+
+.plan-select select {
+  width: 100%;
+  height: 36px;
+  padding: 0 16px 0 0;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.plan-select option {
+  background: var(--raised);
+}
+
+.plan-select::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  bottom: 20px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.plan-labels, .plan-fields {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.25fr) minmax(0, 1.35fr) minmax(0, .8fr) minmax(0, .9fr);
+  gap: 1px;
+}
+
+.plan-labels {
+  min-height: 32px;
+  grid-column: 1 / -1;
+  align-items: center;
+  color: var(--muted);
+  font-size: var(--small);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.plan-exercise, .plan-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  background: var(--line-strong);
+}
+
+.plan-title, .plan-superset, .plan-type, .plan-more {
+  min-height: var(--row-height);
+  display: flex;
+  align-items: stretch;
+  gap: 1px;
+}
+
+.plan-title > *, .plan-superset > *, .plan-type > *, .plan-more > * {
+  background: var(--surface);
+}
+
+.plan-title > div {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  display: grid;
+  align-content: center;
+}
+
+.plan-icon-button {
+  flex: none;
+  width: var(--row-height);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+}
+
+.plan-icon-button:disabled {
+  color: var(--line-strong);
+  cursor: default;
+}
+
+.plan-results {
+  color: var(--muted);
+  font-size: var(--small);
+}
+
+.plan-superset > span, .plan-type > span {
+  flex: 1;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+}
+
+.plan-type .plan-select {
+  padding: 0;
+}
+
+.plan-type select {
+  height: 100%;
+  min-height: 0;
+  padding-left: 12px;
+  color: var(--muted);
+}
+
+.plan-type .plan-select:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+.plan-type .plan-icon-button {
+  color: var(--muted);
+}
+
+.plan-text-button {
+  padding: 0 12px;
+  border: 0;
+  color: var(--muted);
+  font-size: var(--base);
+  text-align: left;
+}
+
+.plan-more .plan-text-button {
+  flex: auto;
+}
+
+.plan-fields input {
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  padding: 0 4px;
+  background: var(--bg);
+  border: 0;
+  font-size: var(--large);
+  font-weight: 500;
+  text-align: center;
+}
+
+.plan-fields input:read-only {
+  background: var(--raised);
+}
+
+.plan-fields [aria-invalid=true] {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+/* The browser scrolls to a focused field without minding the save bar on top of it. */
+.plan-form :is(input, select, button) {
+  scroll-margin-bottom: calc(var(--action-height) + 24px);
+}
+
+.plan-problem {
+  padding: 8px 12px;
+  background: var(--raised);
+}
+
+.plan-save, .plan-saved {
+  position: sticky;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+}
+
+.plan-save {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  gap: 8px;
+  padding-block: 8px;
+  background: var(--bg);
+}
+
+.plan-saved {
+  min-height: var(--action-height);
+  display: flex;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  font-size: var(--large);
+}
+
+.plan-saved p {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.plan-to-calendar {
+  padding: 0 16px;
+  background: var(--surface);
+  border: 0;
+  border-left: 1px solid var(--line);
+  font-size: var(--base);
+  font-weight: 500;
+}
+
+.plan-more-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.plan-more-actions > :first-child:nth-last-child(2) > button {
+  grid-column: 1 / -1;
+}
+
+.plan-copy {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr) 72px;
+  gap: 1px;
+  background: var(--line);
+}
+
+.plan-copy > * {
+  background: var(--surface);
+}
+
+@media (width > 760px) {
+  .programs-period {
+    display: flex;
+  }
+
+  .programs-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-columns: max-content;
+    grid-auto-flow: column;
+  }
+
+  .programs-row .box, .programs-row .programs-action {
+    grid-area: auto;
+  }
+
+  .programs-week-actions {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+
+  .weeks, .calendar-day, .calendar-narrow-only {
+    display: none;
+  }
+
+  .calendar {
+    width: 100%;
+    display: table;
+    table-layout: fixed;
+    border: 1px solid var(--line);
+    border-spacing: 0;
+  }
+
+  .calendar thead {
+    display: table-header-group;
+  }
+
+  .calendar tbody {
+    display: table-row-group;
+  }
+
+  .calendar colgroup {
+    display: table-column-group;
+  }
+
+  .calendar tr, .calendar tr:not(.calendar-shown) {
+    display: table-row;
+  }
+
+  .calendar th, .calendar td {
+    height: 1px;
+    display: table-cell;
+    border: solid var(--line);
+    border-width: 1px 0 0 1px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .calendar th:first-child {
+    border-left: 0;
+  }
+
+  .calendar thead th {
+    height: 36px;
+    padding: 0 10px;
+    border-top: 0;
+    color: var(--muted);
+    font-size: var(--small);
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .calendar tbody th {
+    padding: 10px;
+    color: var(--muted);
+  }
+
+  .calendar tbody .calendar-now {
+    background: var(--raised);
+    color: var(--text);
+  }
+
+  .calendar-week-column {
+    width: 84px;
+  }
+
+  .calendar-rest-column {
+    width: 46px;
+  }
+
+  .calendar-week {
+    display: block;
+    font-weight: 600;
+  }
+
+  .calendar-date {
+    display: block;
+    font-size: var(--small);
+  }
+
+  .calendar-remove {
+    width: auto;
+    margin-top: 4px;
+    padding: 0;
+    font-size: var(--small);
+    text-decoration: underline;
+  }
+
+  .calendar-cell {
+    height: 100%;
+    background: none;
+  }
+
+  .calendar-workout {
+    min-height: 94px;
+    padding: 8px;
+  }
+
+  .calendar-workout:not(.calendar-started, [aria-current]) {
+    color: var(--muted);
+  }
+
+  .calendar-name {
+    margin-bottom: 6px;
+    column-gap: 8px;
+  }
+
+  .calendar-name:has(.calendar-state) {
+    flex-wrap: wrap;
+  }
+
+  .calendar-lifts {
+    display: block;
+    color: inherit;
+  }
+
+  .calendar-lift {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 6px;
+  }
+
+  .calendar-lift span + span {
+    margin-left: auto;
+  }
+
+  .calendar-add {
+    min-height: 64px;
+    height: 100%;
+    padding: 10px;
+    align-items: flex-start;
+    background: none;
+    font-size: var(--small);
+  }
+
+  .calendar-rest .calendar-add-what {
+    display: none;
+  }
+
+  .calendar-rest .calendar-workout {
+    padding-inline: 5px;
+  }
+
+  .calendar-rest .calendar-name {
+    font-size: var(--small);
+  }
+
+  .plan-save, .plan-saved {
+    bottom: 0;
+  }
+}
+
+@media (width > 760px) and (pointer: fine) {
+  .calendar-remove {
+    min-height: 28px;
+  }
+
+  .plan-superset, .plan-type, .plan-more {
+    min-height: 36px;
+  }
+
+  .plan-type .plan-select::after {
+    bottom: 15px;
+  }
+}
+
+@media (width > 760px) and (hover: hover) {
+  .calendar tr:not(:hover, :focus-within) .calendar-remove {
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) {
+  .programs-action:hover, .plan-text-button:hover, .plan-icon-button:enabled:hover, .calendar-add:hover {
+    background: var(--raised);
+  }
+
+  .calendar-workout:not([aria-current]):hover {
+    background: var(--raised);
+    border-color: var(--raised);
+  }
+}
+
+@media (width > 1100px) {
+  .programs-columns {
+    grid-template-columns: minmax(0, 1fr) 440px;
+  }
+
+  .plan-to-calendar {
+    display: none;
+  }
+}

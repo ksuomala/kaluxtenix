@@ -8,8 +8,7 @@ class Api::V1::PlannedWorkoutsController < Api::V1::BaseController
   def create
     workout = write do
       program = Program.kept.where(user: current_user).find(params[:program_id])
-      position = (program.planned_workouts.maximum(:position) || -1) + 1
-      write_document(program.planned_workouts.new(position:))
+      write_document(program.planned_workouts.new(position: program.next_position))
     end
     render_record workout, status: :created
   end

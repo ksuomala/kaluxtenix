@@ -9,9 +9,7 @@ class Api::V1::ProgramsController < Api::V1::DocumentsController
     def model = Program
 
     def save(program)
-      if ActiveModel::Type::Boolean.new.cast(document["active"])
-        records.kept.where(active: true).where.not(id: program.id).find_each { |active| active.update!(active: false) }
-      end
+      program.deactivate_others if ActiveModel::Type::Boolean.new.cast(document["active"])
       super
     end
 end

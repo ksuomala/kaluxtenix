@@ -1,0 +1,6 @@
+<%# locals: (log:, block:, round:) -%>
+<div class="log-round" data-log-target="round">
+  <button type="button" class="log-label" aria-label="Options for <%= round.map { |set| set_title(block, set) }.join(" and ") %>"
+          data-part="label" data-action="log#openSetMenu"><%= block.label(round.first) %></button>
+  <div class="log-round-sets" data-part="sets"><%= render partial: "workouts/set", collection: round, locals: { log:, block: } %></div>
+</div>

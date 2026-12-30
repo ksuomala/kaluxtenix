@@ -1,0 +1,46 @@
+<% day = @date.today? ? "today" : weight_day(@date) %>
+
+<%= form_with url: weight_path, method: :patch, class: "boxes boxes-strong", html: { novalidate: true },
+  data: { action: "submit->weight#check turbo:fetch-request-error->weight#reportOffline" } do |form| %>
+  <% if @chosen %>
+    <%= form.hidden_field :date, value: @date %>
+    <div class="weight-chosen">
+      <h2><%= day.upcase_first %></h2>
+      <%= link_to @date.today? ? "Close" : "Back to today", weight_path %>
+    </div>
+  <% end %>
+
+  <label class="weight-number">
+    <span class="visually-hidden">Weight <%= day %>, kg</span>
+    <%= form.text_field :weight_kg, value: @typed || weight_text(@entry&.weight_kg), placeholder: weight_text(@latest&.weight_kg) || "0.0",
+      inputmode: "decimal", enterkeyhint: "done", autocomplete: "off", autofocus: @chosen,
+      aria: { describedby: "weight_problem", invalid: @typed.present? }, data: {
+        weight_target: "input", saved: @entry&.weight_kg&.to_f, min: BodyWeight::TYPED_KG.min, max: BodyWeight::TYPED_KG.max,
+        action: "focus->weight#select input->weight#type change->weight#tidy"
+      } %>
+    <span class="weight-unit">kg</span>
+  </label>
+
+  <div class="weight-actions">
+    <%= tag.p "Enter a weight between #{BodyWeight::TYPED_KG.min} and #{BodyWeight::TYPED_KG.max} kg, like 80.4.",
+      id: "weight_problem", class: "weight-status weight-problem", role: "alert", hidden: @typed.nil?, data: { weight_target: "problem" } %>
+    <%= tag.p weight_prompt(chosen: @chosen, entry: @entry, latest: @latest),
+      class: "weight-status", hidden: @typed || @entry, data: { weight_target: "prompt" } %>
+    <%= tag.p class: "weight-status", role: "status", hidden: @typed || !@entry, data: { weight_target: "saved" } do %>
+      <%= check_icon %> <%= @date.today? ? "Saved today" : "Saved" %>
+    <% end %>
+    <%= form.button "Save weight", class: "button button-primary", hidden: true, data: { weight_target: "save", turbo_submits_with: "Saving" } %>
+    <% if @chosen && @entry %>
+      <button class="button" form="delete_weight">Delete</button>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @chosen && @entry %>
+  <%= form_with url: weight_path, method: :delete, id: "delete_weight", html: { hidden: true }, data: {
+      action: "submit->weight#confirmDelete turbo:fetch-request-error->weight#reportOffline",
+      weight_question_param: "Delete #{weight_text(@entry.weight_kg)} kg for #{day}?"
+    } do |form| %>
+    <%= form.hidden_field :date, value: @date, id: nil %>
+  <% end %>
+<% end %>

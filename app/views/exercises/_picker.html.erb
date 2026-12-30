@@ -1,0 +1,54 @@
+<% exercises = Current.user.exercises.order(:name) %>
+
+<dialog id="exercise-picker" class="picker" aria-labelledby="exercise-picker-title"
+        data-controller="exercise-picker" data-exercise-picker-url-value="<%= exercises_path %>"
+        data-action="turbo:before-cache@document->exercise-picker#close">
+  <div class="picker-bar">
+    <h2 id="exercise-picker-title" data-exercise-picker-target="title">Choose an exercise</h2>
+    <button type="button" class="picker-close" data-action="exercise-picker#close">Close</button>
+  </div>
+
+  <div class="picker-body" data-exercise-picker-target="chooser"
+       data-action="keydown.down->exercise-picker#move keydown.up->exercise-picker#move">
+    <label class="field picker-search">Search
+      <input type="text" autofocus autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search"
+             data-exercise-picker-target="search"
+             data-action="exercise-picker#filter keydown.enter->exercise-picker#confirm">
+    </label>
+    <div class="picker-results">
+      <ul data-exercise-picker-target="list"><%= render partial: "exercises/option", collection: exercises, as: :exercise %></ul>
+      <button type="button" class="box picker-option" hidden
+              data-exercise-picker-target="create" data-action="exercise-picker#startCreating">
+        <span>Create “<span data-exercise-picker-target="createName"></span>”</span>
+      </button>
+      <p class="picker-empty muted">No exercises yet. Type a name to create the first one.</p>
+    </div>
+  </div>
+
+  <form class="picker-body picker-form" hidden data-exercise-picker-target="form" data-action="exercise-picker#save">
+    <div class="notice notice-alert" role="alert" hidden data-exercise-picker-target="error"></div>
+    <input type="hidden" name="id">
+    <div class="boxes boxes-strong">
+      <label class="field">Name
+        <input type="text" name="name" required autocomplete="off" autocapitalize="words" data-exercise-picker-target="name">
+      </label>
+      <fieldset class="picker-kinds" aria-label="What you log">
+        <% { weighted: [ "Weighted", "kg and reps" ], bodyweight: [ "Bodyweight", "Reps" ], hold: [ "Hold", "Seconds" ] }.each do |type, (label, logged)| %>
+          <label><input type="radio" name="tracking_type" value="<%= type %>" required><%= label %> <span class="muted"><%= logged %></span></label>
+        <% end %>
+      </fieldset>
+      <label class="field">Main muscle, optional
+        <input type="text" name="primary_muscle" autocomplete="off" autocapitalize="none" list="exercise-picker-muscles">
+      </label>
+    </div>
+    <datalist id="exercise-picker-muscles">
+      <% exercises.filter_map(&:primary_muscle).uniq.sort.each do |muscle| %>
+        <option value="<%= muscle %>"></option>
+      <% end %>
+    </datalist>
+    <button class="button button-primary" data-exercise-picker-target="submit">Create exercise</button>
+    <button type="button" class="button" data-action="exercise-picker#backToSearch">Back to search</button>
+  </form>
+
+  <template data-exercise-picker-target="template"><%= render "exercises/option", exercise: Exercise.new %></template>
+</dialog>

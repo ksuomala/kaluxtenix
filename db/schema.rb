@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_113001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_192700) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -94,6 +94,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_113001) do
     t.datetime "deleted_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "weeks"
     t.index ["user_id"], name: "index_programs_on_user_id"
     t.index ["user_id"], name: "index_programs_on_user_id_when_active", unique: true, where: "(active AND (deleted_at IS NULL))"
   end
