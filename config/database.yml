@@ -88,6 +88,7 @@ production:
   primary: &primary_production
     <<: *default
     database: kaluxtenix_production
+    host: <%= ENV["DB_HOST"] %>
     username: kaluxtenix
     password: <%= ENV["KALUXTENIX_DATABASE_PASSWORD"] %>
   cache:
