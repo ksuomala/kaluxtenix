@@ -18,6 +18,8 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # A click lands beside its button while the page is still scrolling smoothly.
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1280, 900 ] do |options|
     options.add_argument "force-prefers-reduced-motion"
+    # GitHub's machines have no mouse, and without one the logging page behaves as on a phone.
+    options.add_argument "blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4"
   end
 
   # Other tests run without it, so a page that forgets the token would only fail in production.
